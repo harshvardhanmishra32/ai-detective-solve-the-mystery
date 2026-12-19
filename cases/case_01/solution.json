@@ -1,0 +1,1324 @@
+{
+  "case_id": "case_01",
+  "case_title": "The Last Entry at Cedar Room",
+  "incident_date": "2026-12-15",
+  "timezone": "UTC+05:30",
+  "investigation_question": "Who removed the company-issued laptop SF-LT-027 from Cedar Meeting Room on 15 December 2026, and was the removal authorized?",
+  "missing_asset": {
+    "asset_id": "SF-LT-027",
+    "description": "Dark grey field survey laptop with a broad orange strip on the lid",
+    "last_reported_location": "Meeting table, Cedar Meeting Room",
+    "citations": [
+      {
+        "document_id": "E01",
+        "source_filename": "E01_incident_report.txt",
+        "exact_quote": "Asset: SF-LT-027, field survey laptop\nLast reported location: Meeting table, Cedar Meeting Room"
+      },
+      {
+        "document_id": "E01",
+        "source_filename": "E01_incident_report.txt",
+        "exact_quote": "At 17:23 I issued SF-LT-027 to Ira Sahai for the evening survey review. The laptop is dark grey with a broad orange strip across the lid. I arranged to collect it from Cedar Meeting Room after the review."
+      },
+      {
+        "document_id": "E07",
+        "source_filename": "E07_team_chat.txt",
+        "exact_quote": "18:06 Ira Sahai: The correction list is ready. Devika, I've left SF-LT-027 on the table in Cedar with the charger. You can pick it up now."
+      }
+    ]
+  },
+  "culprit": "Nalin Vardhan",
+  "conclusion": {
+    "finding": "The evidence strongly supports the conclusion that Nalin Vardhan removed SF-LT-027 from Cedar Meeting Room without Devika Raina's prior written approval.",
+    "classification": "Inference",
+    "reasoning": "Ira reported leaving the assigned laptop on the table. Between Ira's departure and Devika's arrival, only Nalin crossed the monitored doorway. He returned without a visible laptop and left carrying one that matched the earlier description. Devika found the laptop missing and confirmed that she had approved no transfer.",
+    "limitation": "A different laptop with the same markings could explain the images, but both meeting participants who described the number of laptops recalled only one. The asset label was unreadable on camera.",
+    "citations": [
+      {
+        "document_id": "E07",
+        "source_filename": "E07_team_chat.txt",
+        "exact_quote": "18:06 Ira Sahai: The correction list is ready. Devika, I've left SF-LT-027 on the table in Cedar with the charger. You can pick it up now."
+      },
+      {
+        "document_id": "E06",
+        "source_filename": "E06_access_logs.txt",
+        "exact_quote": "2026-12-15T18:12:16+05:30,BDG-104,Nalin Vardhan,CEDAR-01,GRANTED,IN"
+      },
+      {
+        "document_id": "E05",
+        "source_filename": "E05_cctv_notes.txt",
+        "exact_quote": "18:12:20 CAM-02 Nalin Vardhan enters Cedar. No laptop or bag visible.\n18:14:08 CAM-02 Nalin Vardhan leaves Cedar carrying a closed dark grey laptop with a broad orange strip on the lid."
+      },
+      {
+        "document_id": "E05",
+        "source_filename": "E05_cctv_notes.txt",
+        "exact_quote": "I recognised staff by face. CAM-02 shows the doorway continuously. Between Ira's exit and Devika's entry, only Nalin crossed it."
+      },
+      {
+        "document_id": "E08",
+        "source_filename": "E08_email_thread.txt",
+        "exact_quote": "I've reserved SF-LT-027, the dark grey laptop with the orange strip on the lid. Leave it and the charger on the table in Cedar for me to collect afterwards."
+      },
+      {
+        "document_id": "E03",
+        "source_filename": "E03_ira_interview.txt",
+        "exact_quote": "Ira: I collected SF-LT-027 and its charger from Devika just before the 17:30 meeting. It's the dark grey one with the wide orange strip on the lid. That was the only laptop in Cedar Meeting Room. I kept track of which entries needed another field visit."
+      },
+      {
+        "document_id": "E04",
+        "source_filename": "E04_rishit_interview.txt",
+        "exact_quote": "Rishit: Some of the location details were missing. We only had one laptop in the room, so Nalin scrolled through the survey sheet while I read out the landmarks from my notes."
+      },
+      {
+        "document_id": "E05",
+        "source_filename": "E05_cctv_notes.txt",
+        "exact_quote": "Neither camera shows the meeting table or bag contents. Asset labels are unreadable. Cameras and door controller share the office clock. No material time discrepancy noted."
+      },
+      {
+        "document_id": "E01",
+        "source_filename": "E01_incident_report.txt",
+        "exact_quote": "At 18:06 Ira confirmed in the team chat that the laptop was on the table. When I went to collect it at about 18:22, the charger and meeting papers were still on the table. The laptop was missing."
+      },
+      {
+        "document_id": "E08",
+        "source_filename": "E08_email_thread.txt",
+        "exact_quote": "Anyone taking the laptop elsewhere needs my written approval first. I'll need the asset ID, recipient and destination for the equipment register."
+      },
+      {
+        "document_id": "E01",
+        "source_filename": "E01_incident_report.txt",
+        "exact_quote": "Moving the laptop elsewhere required my prior written approval. I gave no such approval. I checked the equipment register and the team's written correspondence and found no transfer on record."
+      }
+    ]
+  },
+  "incident_window": {
+    "reported_disappearance": {
+      "start": "2026-12-15T18:06+05:30",
+      "end": "2026-12-15T18:22+05:30",
+      "end_approximate": true,
+      "description": "From Ira's message to Devika's discovery.",
+      "citations": [
+        {
+          "document_id": "E07",
+          "source_filename": "E07_team_chat.txt",
+          "exact_quote": "18:06 Ira Sahai: The correction list is ready. Devika, I've left SF-LT-027 on the table in Cedar with the charger. You can pick it up now."
+        },
+        {
+          "document_id": "E01",
+          "source_filename": "E01_incident_report.txt",
+          "exact_quote": "At 18:06 Ira confirmed in the team chat that the laptop was on the table. When I went to collect it at about 18:22, the charger and meeting papers were still on the table. The laptop was missing."
+        }
+      ]
+    },
+    "inferred_pickup": {
+      "start": "2026-12-15T18:12:20+05:30",
+      "end": "2026-12-15T18:14:08+05:30",
+      "description": "The cameras show the doorway, leaving the precise pickup time unknown.",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:12:20 CAM-02 Nalin Vardhan enters Cedar. No laptop or bag visible.\n18:14:08 CAM-02 Nalin Vardhan leaves Cedar carrying a closed dark grey laptop with a broad orange strip on the lid."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "Neither camera shows the meeting table or bag contents. Asset labels are unreadable. Cameras and door controller share the office clock. No material time discrepancy noted."
+        }
+      ]
+    },
+    "observed_exit": {
+      "timestamp": "2026-12-15T18:14:08+05:30",
+      "description": "Nalin crossed the Cedar doorway carrying the matching laptop.",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:14:08 CAM-02 Nalin Vardhan leaves Cedar carrying a closed dark grey laptop with a broad orange strip on the lid."
+        }
+      ]
+    }
+  },
+  "key_clues": [
+    {
+      "clue_id": "K01",
+      "finding": "Devika assigned SF-LT-027 to the review. She described a dark grey laptop with an orange strip before the meeting.",
+      "citations": [
+        {
+          "document_id": "E08",
+          "source_filename": "E08_email_thread.txt",
+          "exact_quote": "I've reserved SF-LT-027, the dark grey laptop with the orange strip on the lid. Leave it and the charger on the table in Cedar for me to collect afterwards."
+        },
+        {
+          "document_id": "E01",
+          "source_filename": "E01_incident_report.txt",
+          "exact_quote": "At 17:23 I issued SF-LT-027 to Ira Sahai for the evening survey review. The laptop is dark grey with a broad orange strip across the lid. I arranged to collect it from Cedar Meeting Room after the review."
+        }
+      ],
+      "relevance": "The earlier description gives a basis for comparing the laptop seen later in the corridor."
+    },
+    {
+      "clue_id": "K02",
+      "finding": "Ira and Rishit each recalled one laptop in Cedar during the review.",
+      "citations": [
+        {
+          "document_id": "E03",
+          "source_filename": "E03_ira_interview.txt",
+          "exact_quote": "Ira: I collected SF-LT-027 and its charger from Devika just before the 17:30 meeting. It's the dark grey one with the wide orange strip on the lid. That was the only laptop in Cedar Meeting Room. I kept track of which entries needed another field visit."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_rishit_interview.txt",
+          "exact_quote": "Rishit: Some of the location details were missing. We only had one laptop in the room, so Nalin scrolled through the survey sheet while I read out the landmarks from my notes."
+        }
+      ],
+      "relevance": "A second matching laptop would be difficult to reconcile with both accounts."
+    },
+    {
+      "clue_id": "K03",
+      "finding": "Devika approved the tablet kit for Rishit and confirmed the handover before the review.",
+      "citations": [
+        {
+          "document_id": "E08",
+          "source_filename": "E08_email_thread.txt",
+          "exact_quote": "Rishit, you can take the tablet kit home tonight. Pick it up before the meeting."
+        },
+        {
+          "document_id": "E07",
+          "source_filename": "E07_team_chat.txt",
+          "exact_quote": "17:20 Devika Raina: Ira, I've handed Rishit the tablet kit for tomorrow. Your laptop is ready to collect.\n17:21 Rishit Mathur: Devika, did you pack the power bank too?\n17:21 Devika Raina: Yes, in the front pocket of the black bag.\n17:22 Rishit Mathur: Found it, thanks."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_rishit_interview.txt",
+          "exact_quote": "Rishit: My field notes and a black padded bag. I had an early start the next morning, so I picked up the tablet kit from Devika before the meeting, around 17:20. The tablet, charging adapter and power bank were all in that bag."
+        }
+      ],
+      "relevance": "The exchange about the power bank explains why Rishit carried a black bag."
+    },
+    {
+      "clue_id": "K04",
+      "finding": "At 18:06, Ira reported leaving SF-LT-027 on the table. She left Cedar at 18:07:10 without a visible laptop or bag.",
+      "citations": [
+        {
+          "document_id": "E07",
+          "source_filename": "E07_team_chat.txt",
+          "exact_quote": "18:06 Ira Sahai: The correction list is ready. Devika, I've left SF-LT-027 on the table in Cedar with the charger. You can pick it up now."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_ira_interview.txt",
+          "exact_quote": "Ira: We finished at six. Rishit left first, then Nalin. I stayed to finish the correction list. I closed the laptop and left it on the table beside the charger. I messaged the team at 18:06. About a minute later I left Cedar and walked out through reception."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:01:10 CAM-02 Rishit Mathur leaves Cedar with a similar black bag."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:07:10 CAM-02 Ira Sahai leaves Cedar. No laptop or bag visible."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "Neither camera shows the meeting table or bag contents. Asset labels are unreadable. Cameras and door controller share the office clock. No material time discrepancy noted."
+        }
+      ],
+      "relevance": "The message places the laptop in Cedar after Rishit's departure. Ira's interview repeats her account. The camera shows her exit but cannot show the table."
+    },
+    {
+      "clue_id": "K05",
+      "finding": "The reader granted access to Nalin's credential four seconds before his return on camera.",
+      "citations": [
+        {
+          "document_id": "E06",
+          "source_filename": "E06_access_logs.txt",
+          "exact_quote": "2026-12-15T18:12:16+05:30,BDG-104,Nalin Vardhan,CEDAR-01,GRANTED,IN"
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:12:20 CAM-02 Nalin Vardhan enters Cedar. No laptop or bag visible."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "I recognised staff by face. CAM-02 shows the doorway continuously. Between Ira's exit and Devika's entry, only Nalin crossed it."
+        },
+        {
+          "document_id": "E02",
+          "source_filename": "E02_nalin_interview.txt",
+          "exact_quote": "Nalin: No, I didn't go back into Cedar."
+        }
+      ],
+      "relevance": "The two records support the return he denied. The badge record alone identifies the credential holder on file."
+    },
+    {
+      "clue_id": "K06",
+      "finding": "Only Nalin crossed the monitored doorway between Ira's exit and Devika's entry.",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:07:10 CAM-02 Ira Sahai leaves Cedar. No laptop or bag visible."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "I recognised staff by face. CAM-02 shows the doorway continuously. Between Ira's exit and Devika's entry, only Nalin crossed it."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:21:40 CAM-02 Devika Raina enters Cedar."
+        }
+      ],
+      "relevance": "This narrows the opportunity for removal to his visit, assuming Ira's account of leaving the laptop is accurate."
+    },
+    {
+      "clue_id": "K07",
+      "finding": "Nalin entered with no laptop or bag visible and left carrying a laptop matching the description of SF-LT-027.",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:12:20 CAM-02 Nalin Vardhan enters Cedar. No laptop or bag visible.\n18:14:08 CAM-02 Nalin Vardhan leaves Cedar carrying a closed dark grey laptop with a broad orange strip on the lid."
+        },
+        {
+          "document_id": "E08",
+          "source_filename": "E08_email_thread.txt",
+          "exact_quote": "I've reserved SF-LT-027, the dark grey laptop with the orange strip on the lid. Leave it and the charger on the table in Cedar for me to collect afterwards."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "Neither camera shows the meeting table or bag contents. Asset labels are unreadable. Cameras and door controller share the office clock. No material time discrepancy noted."
+        }
+      ],
+      "relevance": "The change in what he carried supports removal during this visit. The camera could not show the pickup or read the asset label."
+    },
+    {
+      "clue_id": "K08",
+      "finding": "Reception footage places Nalin at the office exit with a similar laptop at 18:16:35.",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:16:35 CAM-01 Nalin Vardhan exits the office carrying a similar closed laptop."
+        },
+        {
+          "document_id": "E02",
+          "source_filename": "E02_nalin_interview.txt",
+          "exact_quote": "Nalin: We wrapped up around six. Rishit went out first. I left a couple of minutes later while Ira was finishing the list. I went back to my desk and left the office at about 18:05."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "Neither camera shows the meeting table or bag contents. Asset labels are unreadable. Cameras and door controller share the office clock. No material time discrepancy noted."
+        }
+      ],
+      "relevance": "His recorded departure was later than he recalled. Neither camera showed a readable asset label."
+    },
+    {
+      "clue_id": "K09",
+      "finding": "Devika found the laptop missing at about 18:22. The charger remained on the table.",
+      "citations": [
+        {
+          "document_id": "E01",
+          "source_filename": "E01_incident_report.txt",
+          "exact_quote": "At 18:06 Ira confirmed in the team chat that the laptop was on the table. When I went to collect it at about 18:22, the charger and meeting papers were still on the table. The laptop was missing."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:14:08 CAM-02 Nalin Vardhan leaves Cedar carrying a closed dark grey laptop with a broad orange strip on the lid."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:21:40 CAM-02 Devika Raina enters Cedar."
+        }
+      ],
+      "relevance": "Her discovery closes the reported disappearance window after the observed departure."
+    },
+    {
+      "clue_id": "K10",
+      "finding": "Moving the laptop required Devika's prior written approval. She reported granting none and finding no recorded transfer.",
+      "citations": [
+        {
+          "document_id": "E08",
+          "source_filename": "E08_email_thread.txt",
+          "exact_quote": "Anyone taking the laptop elsewhere needs my written approval first. I'll need the asset ID, recipient and destination for the equipment register."
+        },
+        {
+          "document_id": "E01",
+          "source_filename": "E01_incident_report.txt",
+          "exact_quote": "Moving the laptop elsewhere required my prior written approval. I gave no such approval. I checked the equipment register and the team's written correspondence and found no transfer on record."
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_access_logs.txt",
+          "exact_quote": "2026-12-15T18:12:16+05:30,BDG-104,Nalin Vardhan,CEDAR-01,GRANTED,IN"
+        }
+      ],
+      "relevance": "Permission to enter Cedar did not extend to taking the laptop elsewhere. The register check is known through Devika's report."
+    }
+  ],
+  "true_timeline": [
+    {
+      "event_id": "T00",
+      "timestamp": "2026-12-15T16:48+05:30",
+      "description": "Ira asked to collect the survey laptop for the Cedar review and requested a tablet kit for Rishit.",
+      "people": [
+        "Ira Sahai",
+        "Devika Raina",
+        "Rishit Mathur"
+      ],
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E08",
+          "source_filename": "E08_email_thread.txt",
+          "exact_quote": "From: Ira Sahai <ira.sahai@sairon.example>\nTo: Devika Raina <devika.raina@sairon.example>\nCc: Nalin Vardhan <nalin.vardhan@sairon.example>, Rishit Mathur <rishit.mathur@sairon.example>\nSent: 15 December 2026, 16:48 IST\nSubject: Equipment for the Cedar review and tomorrow's visits"
+        },
+        {
+          "document_id": "E08",
+          "source_filename": "E08_email_thread.txt",
+          "exact_quote": "Can I collect the survey laptop for today's 17:30–18:00 review in Cedar Meeting Room? Rishit has an early start tomorrow. Can he take the tablet kit home tonight?"
+        }
+      ]
+    },
+    {
+      "event_id": "T01",
+      "timestamp": "2026-12-15T17:05+05:30",
+      "description": "Devika reserved SF-LT-027 for the review, specified the collection and approval rules and allowed Rishit to take the tablet kit home.",
+      "people": [
+        "Devika Raina",
+        "Ira Sahai",
+        "Nalin Vardhan",
+        "Rishit Mathur"
+      ],
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E08",
+          "source_filename": "E08_email_thread.txt",
+          "exact_quote": "From: Devika Raina <devika.raina@sairon.example>\nTo: Ira Sahai <ira.sahai@sairon.example>\nCc: Nalin Vardhan <nalin.vardhan@sairon.example>, Rishit Mathur <rishit.mathur@sairon.example>\nSent: 15 December 2026, 17:05 IST\nSubject: Re: Equipment for the Cedar review and tomorrow's visits"
+        },
+        {
+          "document_id": "E08",
+          "source_filename": "E08_email_thread.txt",
+          "exact_quote": "I've reserved SF-LT-027, the dark grey laptop with the orange strip on the lid. Leave it and the charger on the table in Cedar for me to collect afterwards.\n\nAnyone taking the laptop elsewhere needs my written approval first. I'll need the asset ID, recipient and destination for the equipment register.\n\nRishit, you can take the tablet kit home tonight. Pick it up before the meeting."
+        }
+      ]
+    },
+    {
+      "event_id": "T02",
+      "timestamp": "2026-12-15T17:20+05:30",
+      "description": "Devika confirmed handing Rishit the field tablet kit. Rishit recalled collecting it around this time.",
+      "people": [
+        "Devika Raina",
+        "Rishit Mathur"
+      ],
+      "classification": "Corroborated fact",
+      "citations": [
+        {
+          "document_id": "E07",
+          "source_filename": "E07_team_chat.txt",
+          "exact_quote": "17:20 Devika Raina: Ira, I've handed Rishit the tablet kit for tomorrow. Your laptop is ready to collect."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_rishit_interview.txt",
+          "exact_quote": "Rishit: My field notes and a black padded bag. I had an early start the next morning, so I picked up the tablet kit from Devika before the meeting, around 17:20. The tablet, charging adapter and power bank were all in that bag."
+        }
+      ]
+    },
+    {
+      "event_id": "T03",
+      "timestamp": "2026-12-15T17:23+05:30",
+      "description": "Devika issued SF-LT-027 to Ira for the review. Ira recalled collecting the charger too.",
+      "people": [
+        "Devika Raina",
+        "Ira Sahai"
+      ],
+      "classification": "Corroborated fact",
+      "citations": [
+        {
+          "document_id": "E01",
+          "source_filename": "E01_incident_report.txt",
+          "exact_quote": "At 17:23 I issued SF-LT-027 to Ira Sahai for the evening survey review. The laptop is dark grey with a broad orange strip across the lid. I arranged to collect it from Cedar Meeting Room after the review."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_ira_interview.txt",
+          "exact_quote": "Ira: I collected SF-LT-027 and its charger from Devika just before the 17:30 meeting. It's the dark grey one with the wide orange strip on the lid. That was the only laptop in Cedar Meeting Room. I kept track of which entries needed another field visit."
+        }
+      ]
+    },
+    {
+      "event_id": "T04",
+      "timestamp": "2026-12-15T17:25:08+05:30",
+      "description": "Ira entered with a laptop and coiled cable after her assigned badge received access.",
+      "people": [
+        "Ira Sahai"
+      ],
+      "location": "Cedar Meeting Room doorway",
+      "classification": "Corroborated fact",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "17:25:08 CAM-02 Ira Sahai enters Cedar carrying a laptop and a coiled cable."
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_access_logs.txt",
+          "exact_quote": "2026-12-15T17:25:04+05:30,BDG-117,Ira Sahai,CEDAR-01,GRANTED,IN"
+        }
+      ]
+    },
+    {
+      "event_id": "T05",
+      "timestamp": "2026-12-15T17:27:15+05:30",
+      "description": "Rishit entered with a black bag.",
+      "people": [
+        "Rishit Mathur"
+      ],
+      "location": "Cedar Meeting Room doorway",
+      "classification": "Corroborated fact",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "17:27:15 CAM-02 Rishit Mathur enters Cedar with a black bag."
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_access_logs.txt",
+          "exact_quote": "2026-12-15T17:27:12+05:30,BDG-123,Rishit Mathur,CEDAR-01,GRANTED,IN"
+        }
+      ]
+    },
+    {
+      "event_id": "T06",
+      "timestamp": "2026-12-15T17:28:30+05:30",
+      "description": "Nalin entered for the review.",
+      "people": [
+        "Nalin Vardhan"
+      ],
+      "location": "Cedar Meeting Room doorway",
+      "classification": "Corroborated fact",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "17:28:30 CAM-02 Nalin Vardhan enters Cedar."
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_access_logs.txt",
+          "exact_quote": "2026-12-15T17:28:25+05:30,BDG-104,Nalin Vardhan,CEDAR-01,GRANTED,IN"
+        }
+      ]
+    },
+    {
+      "event_id": "T07",
+      "timestamp": "2026-12-15T17:30+05:30",
+      "description": "The team began the review with duplicate household numbers.",
+      "people": [
+        "Ira Sahai",
+        "Nalin Vardhan",
+        "Rishit Mathur"
+      ],
+      "location": "Cedar Meeting Room",
+      "classification": "Corroborated fact",
+      "citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_nalin_interview.txt",
+          "exact_quote": "Nalin: We started at half past five with the household numbers that came up twice. I had the survey sheet open on the laptop, and Rishit was talking me through his visit notes. We needed to know which entries to send back to the field team."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_ira_interview.txt",
+          "exact_quote": "Ira: I collected SF-LT-027 and its charger from Devika just before the 17:30 meeting. It's the dark grey one with the wide orange strip on the lid. That was the only laptop in Cedar Meeting Room. I kept track of which entries needed another field visit."
+        },
+        {
+          "document_id": "E07",
+          "source_filename": "E07_team_chat.txt",
+          "exact_quote": "17:09 Ira Sahai: Cedar Meeting Room at 17:30. Can we finish the list of return visits by six?\n17:11 Nalin Vardhan: Let's start with the duplicate household numbers. Rishit, do you have the landmarks for the rows with missing locations?\n17:12 Rishit Mathur: Yes, they're in my field notes. I'll bring them along."
+        }
+      ]
+    },
+    {
+      "event_id": "T08",
+      "time_range": {
+        "start": "2026-12-15T17:30+05:30",
+        "end": "2026-12-15T18:00+05:30"
+      },
+      "description": "During the review, Nalin and Rishit checked survey entries against field notes. Ira tracked return visits.",
+      "people": [
+        "Ira Sahai",
+        "Nalin Vardhan",
+        "Rishit Mathur"
+      ],
+      "location": "Cedar Meeting Room",
+      "classification": "Corroborated fact",
+      "citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_nalin_interview.txt",
+          "exact_quote": "Nalin: We started at half past five with the household numbers that came up twice. I had the survey sheet open on the laptop, and Rishit was talking me through his visit notes. We needed to know which entries to send back to the field team."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_rishit_interview.txt",
+          "exact_quote": "Rishit: Some of the location details were missing. We only had one laptop in the room, so Nalin scrolled through the survey sheet while I read out the landmarks from my notes."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_ira_interview.txt",
+          "exact_quote": "Ira: I collected SF-LT-027 and its charger from Devika just before the 17:30 meeting. It's the dark grey one with the wide orange strip on the lid. That was the only laptop in Cedar Meeting Room. I kept track of which entries needed another field visit."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_ira_interview.txt",
+          "exact_quote": "Ira: We finished at six. Rishit left first, then Nalin. I stayed to finish the correction list. I closed the laptop and left it on the table beside the charger. I messaged the team at 18:06. About a minute later I left Cedar and walked out through reception."
+        }
+      ]
+    },
+    {
+      "event_id": "T09",
+      "timestamp": "2026-12-15T18:00+05:30",
+      "approximate": true,
+      "description": "The review ended around six. Ira stayed to finish the correction list.",
+      "people": [
+        "Ira Sahai",
+        "Nalin Vardhan",
+        "Rishit Mathur"
+      ],
+      "location": "Cedar Meeting Room",
+      "classification": "Corroborated fact",
+      "citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_nalin_interview.txt",
+          "exact_quote": "Nalin: We wrapped up around six. Rishit went out first. I left a couple of minutes later while Ira was finishing the list. I went back to my desk and left the office at about 18:05."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_ira_interview.txt",
+          "exact_quote": "Ira: We finished at six. Rishit left first, then Nalin. I stayed to finish the correction list. I closed the laptop and left it on the table beside the charger. I messaged the team at 18:06. About a minute later I left Cedar and walked out through reception."
+        }
+      ]
+    },
+    {
+      "event_id": "T10",
+      "timestamp": "2026-12-15T18:01:10+05:30",
+      "description": "Rishit left with a black bag resembling the one he brought in.",
+      "people": [
+        "Rishit Mathur"
+      ],
+      "location": "Cedar Meeting Room doorway",
+      "classification": "Corroborated fact",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "17:27:15 CAM-02 Rishit Mathur enters Cedar with a black bag."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:01:10 CAM-02 Rishit Mathur leaves Cedar with a similar black bag."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_rishit_interview.txt",
+          "exact_quote": "Rishit: I took my notes and the same bag and went straight to reception. It was just after six. Ira was still working on the survey laptop when I left. Nalin was there too."
+        }
+      ]
+    },
+    {
+      "event_id": "T11",
+      "timestamp": "2026-12-15T18:02:40+05:30",
+      "description": "Nalin left Cedar after Rishit. No laptop was visible.",
+      "people": [
+        "Nalin Vardhan"
+      ],
+      "location": "Cedar Meeting Room doorway",
+      "classification": "Corroborated fact",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:01:10 CAM-02 Rishit Mathur leaves Cedar with a similar black bag.\n18:02:40 CAM-02 Nalin Vardhan leaves Cedar. No laptop visible."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_ira_interview.txt",
+          "exact_quote": "Ira: We finished at six. Rishit left first, then Nalin. I stayed to finish the correction list. I closed the laptop and left it on the table beside the charger. I messaged the team at 18:06. About a minute later I left Cedar and walked out through reception."
+        }
+      ]
+    },
+    {
+      "event_id": "T12",
+      "timestamp": "2026-12-15T18:04:00+05:30",
+      "description": "Rishit exited the office carrying a black bag.",
+      "people": [
+        "Rishit Mathur"
+      ],
+      "location": "Reception, main office exit",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:04:00 CAM-01 Rishit Mathur exits the office with a black bag."
+        }
+      ]
+    },
+    {
+      "event_id": "T13",
+      "timestamp": "2026-12-15T18:06+05:30",
+      "description": "Ira told Devika that SF-LT-027 and its charger were on the table for collection.",
+      "people": [
+        "Ira Sahai"
+      ],
+      "location": "Cedar Meeting Room",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E07",
+          "source_filename": "E07_team_chat.txt",
+          "exact_quote": "18:06 Ira Sahai: The correction list is ready. Devika, I've left SF-LT-027 on the table in Cedar with the charger. You can pick it up now."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_ira_interview.txt",
+          "exact_quote": "Ira: We finished at six. Rishit left first, then Nalin. I stayed to finish the correction list. I closed the laptop and left it on the table beside the charger. I messaged the team at 18:06. About a minute later I left Cedar and walked out through reception."
+        }
+      ]
+    },
+    {
+      "event_id": "T14",
+      "timestamp": "2026-12-15T18:07:10+05:30",
+      "description": "Ira left Cedar. The camera showed no visible laptop or bag.",
+      "people": [
+        "Ira Sahai"
+      ],
+      "location": "Cedar Meeting Room doorway",
+      "classification": "Corroborated fact",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:07:10 CAM-02 Ira Sahai leaves Cedar. No laptop or bag visible."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_ira_interview.txt",
+          "exact_quote": "Ira: We finished at six. Rishit left first, then Nalin. I stayed to finish the correction list. I closed the laptop and left it on the table beside the charger. I messaged the team at 18:06. About a minute later I left Cedar and walked out through reception."
+        }
+      ]
+    },
+    {
+      "event_id": "T15",
+      "timestamp": "2026-12-15T18:09:10+05:30",
+      "description": "Ira left the office through reception.",
+      "people": [
+        "Ira Sahai"
+      ],
+      "location": "Reception, main office exit",
+      "classification": "Corroborated fact",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:09:10 CAM-01 Ira Sahai exits the office."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_ira_interview.txt",
+          "exact_quote": "Ira: We finished at six. Rishit left first, then Nalin. I stayed to finish the correction list. I closed the laptop and left it on the table beside the charger. I messaged the team at 18:06. About a minute later I left Cedar and walked out through reception."
+        }
+      ]
+    },
+    {
+      "event_id": "T16",
+      "timestamp": "2026-12-15T18:12:16+05:30",
+      "description": "The reader granted entry to BDG-104, the credential assigned to Nalin.",
+      "people": [
+        "Nalin Vardhan"
+      ],
+      "location": "Cedar Meeting Room doorway",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E06",
+          "source_filename": "E06_access_logs.txt",
+          "exact_quote": "# Door: CEDAR-01 (Cedar Meeting Room)"
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_access_logs.txt",
+          "exact_quote": "timestamp,credential_id,assigned_employee,door_id,access_result,direction"
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_access_logs.txt",
+          "exact_quote": "2026-12-15T18:12:16+05:30,BDG-104,Nalin Vardhan,CEDAR-01,GRANTED,IN"
+        }
+      ]
+    },
+    {
+      "event_id": "T17",
+      "timestamp": "2026-12-15T18:12:20+05:30",
+      "description": "Nalin returned to Cedar with no laptop or bag visible. Samar identified him by face in the footage.",
+      "people": [
+        "Nalin Vardhan"
+      ],
+      "location": "Cedar Meeting Room doorway",
+      "classification": "Corroborated fact",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:12:20 CAM-02 Nalin Vardhan enters Cedar. No laptop or bag visible."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "I recognised staff by face. CAM-02 shows the doorway continuously. Between Ira's exit and Devika's entry, only Nalin crossed it."
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_access_logs.txt",
+          "exact_quote": "2026-12-15T18:12:16+05:30,BDG-104,Nalin Vardhan,CEDAR-01,GRANTED,IN"
+        }
+      ]
+    },
+    {
+      "event_id": "T18",
+      "time_range": {
+        "start": "2026-12-15T18:12:20+05:30",
+        "end": "2026-12-15T18:14:08+05:30"
+      },
+      "description": "Nalin most likely picked up SF-LT-027 during this visit. The matching appearance and the change in what he carried support this inference.",
+      "people": [
+        "Nalin Vardhan"
+      ],
+      "location": "Cedar Meeting Room",
+      "classification": "Inference",
+      "citations": [
+        {
+          "document_id": "E07",
+          "source_filename": "E07_team_chat.txt",
+          "exact_quote": "18:06 Ira Sahai: The correction list is ready. Devika, I've left SF-LT-027 on the table in Cedar with the charger. You can pick it up now."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_rishit_interview.txt",
+          "exact_quote": "Rishit: Some of the location details were missing. We only had one laptop in the room, so Nalin scrolled through the survey sheet while I read out the landmarks from my notes."
+        },
+        {
+          "document_id": "E08",
+          "source_filename": "E08_email_thread.txt",
+          "exact_quote": "I've reserved SF-LT-027, the dark grey laptop with the orange strip on the lid. Leave it and the charger on the table in Cedar for me to collect afterwards."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:12:20 CAM-02 Nalin Vardhan enters Cedar. No laptop or bag visible.\n18:14:08 CAM-02 Nalin Vardhan leaves Cedar carrying a closed dark grey laptop with a broad orange strip on the lid."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "I recognised staff by face. CAM-02 shows the doorway continuously. Between Ira's exit and Devika's entry, only Nalin crossed it."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "Neither camera shows the meeting table or bag contents. Asset labels are unreadable. Cameras and door controller share the office clock. No material time discrepancy noted."
+        },
+        {
+          "document_id": "E01",
+          "source_filename": "E01_incident_report.txt",
+          "exact_quote": "At 18:06 Ira confirmed in the team chat that the laptop was on the table. When I went to collect it at about 18:22, the charger and meeting papers were still on the table. The laptop was missing."
+        }
+      ]
+    },
+    {
+      "event_id": "T19",
+      "timestamp": "2026-12-15T18:14:08+05:30",
+      "description": "Nalin left Cedar carrying a closed dark grey laptop with a broad orange strip on the lid.",
+      "people": [
+        "Nalin Vardhan"
+      ],
+      "location": "Cedar Meeting Room doorway",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:14:08 CAM-02 Nalin Vardhan leaves Cedar carrying a closed dark grey laptop with a broad orange strip on the lid."
+        }
+      ]
+    },
+    {
+      "event_id": "T20",
+      "timestamp": "2026-12-15T18:16:35+05:30",
+      "description": "Nalin exited the office carrying a similar laptop.",
+      "people": [
+        "Nalin Vardhan"
+      ],
+      "location": "Reception, main office exit",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:16:35 CAM-01 Nalin Vardhan exits the office carrying a similar closed laptop."
+        }
+      ]
+    },
+    {
+      "event_id": "T21",
+      "timestamp": "2026-12-15T18:21:37+05:30",
+      "description": "The reader granted entry to BDG-108, the credential assigned to Devika.",
+      "people": [
+        "Devika Raina"
+      ],
+      "location": "Cedar Meeting Room doorway",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E06",
+          "source_filename": "E06_access_logs.txt",
+          "exact_quote": "# Door: CEDAR-01 (Cedar Meeting Room)"
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_access_logs.txt",
+          "exact_quote": "timestamp,credential_id,assigned_employee,door_id,access_result,direction"
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_access_logs.txt",
+          "exact_quote": "2026-12-15T18:21:37+05:30,BDG-108,Devika Raina,CEDAR-01,GRANTED,IN"
+        }
+      ]
+    },
+    {
+      "event_id": "T22",
+      "timestamp": "2026-12-15T18:21:40+05:30",
+      "description": "Devika entered Cedar to collect the laptop.",
+      "people": [
+        "Devika Raina"
+      ],
+      "location": "Cedar Meeting Room doorway",
+      "classification": "Corroborated fact",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:21:40 CAM-02 Devika Raina enters Cedar."
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_access_logs.txt",
+          "exact_quote": "2026-12-15T18:21:37+05:30,BDG-108,Devika Raina,CEDAR-01,GRANTED,IN"
+        },
+        {
+          "document_id": "E01",
+          "source_filename": "E01_incident_report.txt",
+          "exact_quote": "At 18:06 Ira confirmed in the team chat that the laptop was on the table. When I went to collect it at about 18:22, the charger and meeting papers were still on the table. The laptop was missing."
+        }
+      ]
+    },
+    {
+      "event_id": "T23",
+      "timestamp": "2026-12-15T18:22+05:30",
+      "approximate": true,
+      "description": "Devika found the laptop missing. The charger and meeting papers remained on the table.",
+      "people": [
+        "Devika Raina"
+      ],
+      "location": "Cedar Meeting Room",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E01",
+          "source_filename": "E01_incident_report.txt",
+          "exact_quote": "At 18:06 Ira confirmed in the team chat that the laptop was on the table. When I went to collect it at about 18:22, the charger and meeting papers were still on the table. The laptop was missing."
+        },
+        {
+          "document_id": "E01",
+          "source_filename": "E01_incident_report.txt",
+          "exact_quote": "Last reported location: Meeting table, Cedar Meeting Room"
+        }
+      ]
+    },
+    {
+      "event_id": "T24",
+      "time_range": {
+        "start": "2026-12-15T18:22+05:30",
+        "end": "2026-12-15T18:35+05:30"
+      },
+      "approximate": true,
+      "description": "By the time she reported the incident, Devika said she had checked the register and written correspondence and found no transfer. The precise check time is unknown.",
+      "people": [
+        "Devika Raina"
+      ],
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E01",
+          "source_filename": "E01_incident_report.txt",
+          "exact_quote": "At 18:06 Ira confirmed in the team chat that the laptop was on the table. When I went to collect it at about 18:22, the charger and meeting papers were still on the table. The laptop was missing."
+        },
+        {
+          "document_id": "E01",
+          "source_filename": "E01_incident_report.txt",
+          "exact_quote": "Moving the laptop elsewhere required my prior written approval. I gave no such approval. I checked the equipment register and the team's written correspondence and found no transfer on record."
+        },
+        {
+          "document_id": "E01",
+          "source_filename": "E01_incident_report.txt",
+          "exact_quote": "Reported: 15 December 2026, 18:35 IST"
+        }
+      ]
+    },
+    {
+      "event_id": "T25",
+      "timestamp": "2026-12-15T18:35+05:30",
+      "description": "Devika reported the missing laptop and recorded her request for a security review.",
+      "people": [
+        "Devika Raina"
+      ],
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E01",
+          "source_filename": "E01_incident_report.txt",
+          "exact_quote": "Source: Devika Raina, Office Administrator\nOffice: Sairon Fieldworks, Lucknow\nReported: 15 December 2026, 18:35 IST\nAsset: SF-LT-027, field survey laptop\nLast reported location: Meeting table, Cedar Meeting Room"
+        },
+        {
+          "document_id": "E01",
+          "source_filename": "E01_incident_report.txt",
+          "exact_quote": "At 18:06 Ira confirmed in the team chat that the laptop was on the table. When I went to collect it at about 18:22, the charger and meeting papers were still on the table. The laptop was missing."
+        },
+        {
+          "document_id": "E01",
+          "source_filename": "E01_incident_report.txt",
+          "exact_quote": "I contacted the meeting participants and requested a review of the corridor and reception footage."
+        }
+      ]
+    },
+    {
+      "event_id": "T26",
+      "timestamp": "2026-12-16T09:15+05:30",
+      "description": "Samar completed his review of the previous evening's corridor and reception footage.",
+      "people": [
+        "Samar Bedi"
+      ],
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "Source: Samar Bedi, Security Officer\nReview completed: 16 December 2026, 09:15 IST\nFootage reviewed: 15 December 2026, 17:20–18:22 IST\n\nCAM-01: Reception, main office exit\nCAM-02: Corridor, Cedar Meeting Room doorway"
+        }
+      ]
+    },
+    {
+      "event_id": "T27",
+      "timestamp": "2026-12-16T09:40+05:30",
+      "description": "Nalin said he had left the office at about 18:05 and denied returning to Cedar.",
+      "people": [
+        "Nalin Vardhan"
+      ],
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_nalin_interview.txt",
+          "exact_quote": "Source: Nalin Vardhan, Operations Analyst\nInterviewed: 16 December 2026, 09:40 IST\nSubject: Survey review on 15 December 2026"
+        },
+        {
+          "document_id": "E02",
+          "source_filename": "E02_nalin_interview.txt",
+          "exact_quote": "Nalin: We wrapped up around six. Rishit went out first. I left a couple of minutes later while Ira was finishing the list. I went back to my desk and left the office at about 18:05."
+        },
+        {
+          "document_id": "E02",
+          "source_filename": "E02_nalin_interview.txt",
+          "exact_quote": "Nalin: No, I didn't go back into Cedar."
+        }
+      ]
+    },
+    {
+      "event_id": "T28",
+      "timestamp": "2026-12-16T10:05+05:30",
+      "description": "Ira described leaving the laptop beside its charger for Devika to collect.",
+      "people": [
+        "Ira Sahai"
+      ],
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E03",
+          "source_filename": "E03_ira_interview.txt",
+          "exact_quote": "Source: Ira Sahai, Research Coordinator\nInterviewed: 16 December 2026, 10:05 IST\nSubject: Survey review on 15 December 2026"
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_ira_interview.txt",
+          "exact_quote": "Ira: We finished at six. Rishit left first, then Nalin. I stayed to finish the correction list. I closed the laptop and left it on the table beside the charger. I messaged the team at 18:06. About a minute later I left Cedar and walked out through reception."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_ira_interview.txt",
+          "exact_quote": "Ira: Devika was coming to Cedar. Her email said we needed her written approval before moving it anywhere else."
+        }
+      ]
+    },
+    {
+      "event_id": "T29",
+      "timestamp": "2026-12-16T10:30+05:30",
+      "description": "Rishit described his tablet kit and recalled Ira using the survey laptop as he left.",
+      "people": [
+        "Rishit Mathur"
+      ],
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E04",
+          "source_filename": "E04_rishit_interview.txt",
+          "exact_quote": "Source: Rishit Mathur, Field Data Associate\nInterviewed: 16 December 2026, 10:30 IST\nSubject: Survey review on 15 December 2026"
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_rishit_interview.txt",
+          "exact_quote": "Rishit: My field notes and a black padded bag. I had an early start the next morning, so I picked up the tablet kit from Devika before the meeting, around 17:20. The tablet, charging adapter and power bank were all in that bag."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_rishit_interview.txt",
+          "exact_quote": "Rishit: I took my notes and the same bag and went straight to reception. It was just after six. Ira was still working on the survey laptop when I left. Nalin was there too."
+        }
+      ]
+    }
+  ],
+  "contradictions": [
+    {
+      "contradiction_id": "C01",
+      "original_claim": "Nalin denied returning to Cedar after leaving the meeting.",
+      "original_citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_nalin_interview.txt",
+          "exact_quote": "Q: Did you go back into Cedar after the review?\n\nNalin: No, I didn't go back into Cedar."
+        }
+      ],
+      "conflicting_evidence": "Samar recorded Nalin entering at 18:12:20, four seconds after the reader granted access to his assigned credential.",
+      "conflicting_citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:12:20 CAM-02 Nalin Vardhan enters Cedar. No laptop or bag visible."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "I recognised staff by face. CAM-02 shows the doorway continuously. Between Ira's exit and Devika's entry, only Nalin crossed it."
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_access_logs.txt",
+          "exact_quote": "2026-12-15T18:12:16+05:30,BDG-104,Nalin Vardhan,CEDAR-01,GRANTED,IN"
+        }
+      ],
+      "explanation": "The recorded return directly conflicts with the denial. The camera observation supplies the identification that the credential record alone cannot establish."
+    },
+    {
+      "contradiction_id": "C02",
+      "original_claim": "Nalin placed his office departure at about 18:05.",
+      "original_citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_nalin_interview.txt",
+          "exact_quote": "Nalin: We wrapped up around six. Rishit went out first. I left a couple of minutes later while Ira was finishing the list. I went back to my desk and left the office at about 18:05."
+        }
+      ],
+      "conflicting_evidence": "The reception camera recorded Nalin leaving at 18:16:35.",
+      "conflicting_citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:16:35 CAM-01 Nalin Vardhan exits the office carrying a similar closed laptop."
+        }
+      ],
+      "explanation": "The recorded exit is 11 minutes and 35 seconds later than the stated time. The estimate may reflect faulty recall. Both discrepancies concern the same account, and neither establishes deliberate deception."
+    }
+  ],
+  "alternative_suspects": [
+    {
+      "name": "Ira Sahai",
+      "reason_for_consideration": "Ira collected the laptop and remained in Cedar after the other participants initially left.",
+      "supporting_citations": [
+        {
+          "document_id": "E01",
+          "source_filename": "E01_incident_report.txt",
+          "exact_quote": "At 17:23 I issued SF-LT-027 to Ira Sahai for the evening survey review. The laptop is dark grey with a broad orange strip across the lid. I arranged to collect it from Cedar Meeting Room after the review."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_ira_interview.txt",
+          "exact_quote": "Ira: We finished at six. Rishit left first, then Nalin. I stayed to finish the correction list. I closed the laptop and left it on the table beside the charger. I messaged the team at 18:06. About a minute later I left Cedar and walked out through reception."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:01:10 CAM-02 Rishit Mathur leaves Cedar with a similar black bag.\n18:02:40 CAM-02 Nalin Vardhan leaves Cedar. No laptop visible."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:07:10 CAM-02 Ira Sahai leaves Cedar. No laptop or bag visible."
+        }
+      ],
+      "counter_evidence": "Ira reported leaving the laptop on the table. No laptop or bag was visible as she left. Nalin later emerged with a matching laptop.",
+      "counter_citations": [
+        {
+          "document_id": "E07",
+          "source_filename": "E07_team_chat.txt",
+          "exact_quote": "18:06 Ira Sahai: The correction list is ready. Devika, I've left SF-LT-027 on the table in Cedar with the charger. You can pick it up now."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:07:10 CAM-02 Ira Sahai leaves Cedar. No laptop or bag visible."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:12:20 CAM-02 Nalin Vardhan enters Cedar. No laptop or bag visible.\n18:14:08 CAM-02 Nalin Vardhan leaves Cedar carrying a closed dark grey laptop with a broad orange strip on the lid."
+        },
+        {
+          "document_id": "E08",
+          "source_filename": "E08_email_thread.txt",
+          "exact_quote": "I've reserved SF-LT-027, the dark grey laptop with the orange strip on the lid. Leave it and the charger on the table in Cedar for me to collect afterwards."
+        }
+      ],
+      "assessment": "Ira had access. Her message and interview share one source, but the recorded movements make removal by Nalin more likely."
+    },
+    {
+      "name": "Rishit Mathur",
+      "reason_for_consideration": "Rishit was in Cedar during the review and left carrying a black bag.",
+      "supporting_citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "17:27:15 CAM-02 Rishit Mathur enters Cedar with a black bag."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:01:10 CAM-02 Rishit Mathur leaves Cedar with a similar black bag."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_rishit_interview.txt",
+          "exact_quote": "Rishit: I took my notes and the same bag and went straight to reception. It was just after six. Ira was still working on the survey laptop when I left. Nalin was there too."
+        }
+      ],
+      "counter_evidence": "Devika approved the tablet kit and confirmed the handover. Rishit exited the office before Ira reported the laptop on the table.",
+      "counter_citations": [
+        {
+          "document_id": "E08",
+          "source_filename": "E08_email_thread.txt",
+          "exact_quote": "Rishit, you can take the tablet kit home tonight. Pick it up before the meeting."
+        },
+        {
+          "document_id": "E07",
+          "source_filename": "E07_team_chat.txt",
+          "exact_quote": "17:20 Devika Raina: Ira, I've handed Rishit the tablet kit for tomorrow. Your laptop is ready to collect.\n17:21 Rishit Mathur: Devika, did you pack the power bank too?\n17:21 Devika Raina: Yes, in the front pocket of the black bag.\n17:22 Rishit Mathur: Found it, thanks."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:04:00 CAM-01 Rishit Mathur exits the office with a black bag."
+        },
+        {
+          "document_id": "E07",
+          "source_filename": "E07_team_chat.txt",
+          "exact_quote": "18:06 Ira Sahai: The correction list is ready. Devika, I've left SF-LT-027 on the table in Cedar with the charger. You can pick it up now."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:14:08 CAM-02 Nalin Vardhan leaves Cedar carrying a closed dark grey laptop with a broad orange strip on the lid."
+        },
+        {
+          "document_id": "E08",
+          "source_filename": "E08_email_thread.txt",
+          "exact_quote": "I've reserved SF-LT-027, the dark grey laptop with the orange strip on the lid. Leave it and the charger on the table in Cedar for me to collect afterwards."
+        }
+      ],
+      "assessment": "The kit explains the bag. Removal by Rishit would also require an explanation for Ira's later message and the matching laptop seen leaving with Nalin."
+    }
+  ],
+  "misleading_clues": [
+    {
+      "misleading_clue_id": "M01",
+      "observation": "Rishit left Cedar carrying a black bag. Its contents were out of view.",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "18:01:10 CAM-02 Rishit Mathur leaves Cedar with a similar black bag."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "Neither camera shows the meeting table or bag contents. Asset labels are unreadable. Cameras and door controller share the office clock. No material time discrepancy noted."
+        }
+      ],
+      "explanation": "He arrived with a similar bag. Devika had approved a tablet kit and described packing the power bank in the black bag. The camera cannot establish every item inside.",
+      "supporting_citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_cctv_notes.txt",
+          "exact_quote": "17:27:15 CAM-02 Rishit Mathur enters Cedar with a black bag."
+        },
+        {
+          "document_id": "E08",
+          "source_filename": "E08_email_thread.txt",
+          "exact_quote": "Rishit, you can take the tablet kit home tonight. Pick it up before the meeting."
+        },
+        {
+          "document_id": "E07",
+          "source_filename": "E07_team_chat.txt",
+          "exact_quote": "17:20 Devika Raina: Ira, I've handed Rishit the tablet kit for tomorrow. Your laptop is ready to collect.\n17:21 Rishit Mathur: Devika, did you pack the power bank too?\n17:21 Devika Raina: Yes, in the front pocket of the black bag.\n17:22 Rishit Mathur: Found it, thanks."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_rishit_interview.txt",
+          "exact_quote": "Rishit: My field notes and a black padded bag. I had an early start the next morning, so I picked up the tablet kit from Devika before the meeting, around 17:20. The tablet, charging adapter and power bank were all in that bag."
+        }
+      ]
+    }
+  ],
+  "unknowns": [
+    "The precise moment the laptop was picked up inside Cedar.",
+    "Whether the carried laptop's asset label would independently confirm SF-LT-027.",
+    "The complete contents of Rishit's bag when he left.",
+    "Nalin's motive and whether he intended to return the laptop.",
+    "Whether Nalin's inaccurate interview account was deliberate.",
+    "Whether anyone accessed or copied survey data after removal.",
+    "Where the laptop went after the office exit and whether it was recovered."
+  ]
+}

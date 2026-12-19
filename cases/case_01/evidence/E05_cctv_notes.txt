@@ -1,0 +1,25 @@
+Document ID: E05
+Document type: CCTV review notes
+Source: Samar Bedi, Security Officer
+Review completed: 16 December 2026, 09:15 IST
+Footage reviewed: 15 December 2026, 17:20–18:22 IST
+
+CAM-01: Reception, main office exit
+CAM-02: Corridor, Cedar Meeting Room doorway
+
+17:25:08 CAM-02 Ira Sahai enters Cedar carrying a laptop and a coiled cable.
+17:27:15 CAM-02 Rishit Mathur enters Cedar with a black bag.
+17:28:30 CAM-02 Nalin Vardhan enters Cedar.
+18:01:10 CAM-02 Rishit Mathur leaves Cedar with a similar black bag.
+18:02:40 CAM-02 Nalin Vardhan leaves Cedar. No laptop visible.
+18:04:00 CAM-01 Rishit Mathur exits the office with a black bag.
+18:07:10 CAM-02 Ira Sahai leaves Cedar. No laptop or bag visible.
+18:09:10 CAM-01 Ira Sahai exits the office.
+18:12:20 CAM-02 Nalin Vardhan enters Cedar. No laptop or bag visible.
+18:14:08 CAM-02 Nalin Vardhan leaves Cedar carrying a closed dark grey laptop with a broad orange strip on the lid.
+18:16:35 CAM-01 Nalin Vardhan exits the office carrying a similar closed laptop.
+18:21:40 CAM-02 Devika Raina enters Cedar.
+
+I recognised staff by face. CAM-02 shows the doorway continuously. Between Ira's exit and Devika's entry, only Nalin crossed it.
+
+Neither camera shows the meeting table or bag contents. Asset labels are unreadable. Cameras and door controller share the office clock. No material time discrepancy noted.

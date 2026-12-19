@@ -1,0 +1,12 @@
+# Document ID: E06
+# Document type: Access-control event export
+# Source: Sairon Fieldworks access-control system
+# Door: CEDAR-01 (Cedar Meeting Room)
+# Interval: 2026-12-15T17:20:00+05:30 to 2026-12-15T18:22:00+05:30
+# Reader configuration: Entry only. Free exit.
+timestamp,credential_id,assigned_employee,door_id,access_result,direction
+2026-12-15T17:25:04+05:30,BDG-117,Ira Sahai,CEDAR-01,GRANTED,IN
+2026-12-15T17:27:12+05:30,BDG-123,Rishit Mathur,CEDAR-01,GRANTED,IN
+2026-12-15T17:28:25+05:30,BDG-104,Nalin Vardhan,CEDAR-01,GRANTED,IN
+2026-12-15T18:12:16+05:30,BDG-104,Nalin Vardhan,CEDAR-01,GRANTED,IN
+2026-12-15T18:21:37+05:30,BDG-108,Devika Raina,CEDAR-01,GRANTED,IN

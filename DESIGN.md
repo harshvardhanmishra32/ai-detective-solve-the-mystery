@@ -1,25 +1,23 @@
 # AI Detective: Proposed Design
 
-## Evidence storage and source tracking
+## What reaches the model
 
-For Case 1 of *AI Detective — Solve the Mystery*, I plan to keep the eight original UTF-8 text files in `cases/case_01/evidence/`. A Python loader would read only those files and check that each document ID matches its filename. Each passage would retain the document ID, source, document type, date and original line range so a reviewer could locate the quoted text.
+Python reads UTF-8 text files in the case's `evidence/` folder. It checks each document ID against its filename and keeps the original text for citation checks. The question comes separately. Only the evaluator loads `solution.json`, after the investigation. The model never receives the answer key or grading criteria.
 
-The investigation would receive the question separately. Only the evaluator would read `solution.json`, after the investigation report is complete. This keeps the answer out of the search index and the model's input.
+## From documents to a timeline
 
-## Extracting people, places, events and times
+I would give the language model one document at a time and request one JSON object per event. Each event has `who`, `what`, `where`, `when` and `exact_quote`, plus the evidence type and time precision. The same instructions apply to interviews, log exports and unfamiliar formats. A denial stays a claim. A badge grant records use of a credential. Identifying the person at the door requires other evidence.
 
-Interview headers, chat messages and email headers provide an initial list of names. I would match short forms only when the context is clear, as with “Cedar” and “Cedar Meeting Room”. If these rules miss people or places, I would test spaCy's named entity recognition.
+Python checks the fields and timestamp, finds the quotation verbatim and attaches the source ID, filename and line range. Missing or ambiguous quotes go back for review. A matching quote confirms the wording. I would still check whether it supports the interpretation.
 
-Python's CSV reader would parse access records after the metadata lines. Regular expressions would identify badge IDs, asset IDs and timestamps in text. Each event would link an action to its participants, location, time and source, distinguishing witness statements from recorded observations. I would compare times in IST (UTC+05:30) and preserve estimates as approximate. For CCTV, the footage date determines when movements occurred. The review date belongs to the notes.
+I would sort dated events by time with their UTC offsets, keep estimates marked and list undated events separately. The footage date determines when a movement happened. The review date tells us when someone wrote the notes.
 
-## Finding relevant evidence
+## Finding and comparing evidence
 
-I would keep interview questions with their answers and split chats, emails and logs into messages or records. BM25 would rank passages by keyword relevance. I would also search for exact identifiers such as `SF-LT-027`.
+I would use BM25 to rank passages and search for exact identifiers. Searching only for `SF-LT-027` misses both the camera notes and the badge log. Searching for the room and door ID helps recover those records. I would check all eight documents for conflicting accounts.
 
-That asset ID appears in neither the CCTV notes nor the access log. To check who entered Cedar Meeting Room, I would search for “Cedar” and `CEDAR-01`, then compare badge times with camera observations. A badge record alone cannot identify the person at the door. Since keyword searches can miss paraphrases, I would check all eight files for conflicting evidence.
+## How the model reasons and reports
 
-## Verifying claims and preventing invented evidence
+The model would group claims about the same person, action and place, compare times and flag incompatible statements with both citations. For each suspect it would list supporting evidence, counterevidence and alternative explanations. Two statements from one witness count as one source.
 
-Each factual claim from the language model would need a source quotation. For an inference spanning several documents, the model would have to cite each supporting passage. Python would check the document ID, filename and line range, then reject any quotation that does not appear verbatim in that passage.
-
-A genuine interview quote can still describe an inaccurate departure time. I would compare it with recorded movements, flag contradictions and withhold unsupported claims. If the evidence cannot distinguish between explanations, the report would say so. The evaluator would compare the findings, timeline and citations with the ground truth.
+I would assign high confidence when independent sources agree and alternatives are weak, medium when a key link is inferred and low when evidence is sparse or disputed. The report would explain each rating, separate observations from inferences and leave unsupported questions open. The evaluator would check individual findings against the case's `must_find` list. For later cases, I would test whether a reader needs multiple documents to reach the conclusion.

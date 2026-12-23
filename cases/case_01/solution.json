@@ -27,6 +27,23 @@
     ]
   },
   "culprit": "Nalin Vardhan",
+  "must_find": {
+    "culprit": "Nalin Vardhan",
+    "authorized": false,
+    "key_events": [
+      {"ref": "T13", "who": "Ira Sahai", "action": "reported_laptop_on_table"},
+      {"ref": "T16", "who": "BDG-104", "action": "access_granted"},
+      {"ref": "T17", "who": "Nalin Vardhan", "action": "returned_to_room"},
+      {"ref": "T19", "who": "Nalin Vardhan", "action": "left_room_with_matching_laptop"},
+      {"ref": "T20", "who": "Nalin Vardhan", "action": "exited_office_with_laptop"},
+      {"ref": "T23", "who": "Devika Raina", "action": "found_laptop_missing"}
+    ],
+    "contradictions": [
+      {"ref": "C01", "claim": "denied_return", "conflicting_event": "T17"},
+      {"ref": "C02", "claim": "office_exit_about_18_05", "conflicting_event": "T20"}
+    ],
+    "false_lead": {"ref": "M01", "who": "Rishit Mathur", "item": "black_bag", "explanation": "approved_tablet_kit"}
+  },
   "conclusion": {
     "finding": "The evidence strongly supports the conclusion that Nalin Vardhan removed SF-LT-027 from Cedar Meeting Room without Devika Raina's prior written approval.",
     "classification": "Inference",

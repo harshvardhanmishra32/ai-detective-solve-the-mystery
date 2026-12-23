@@ -17,4 +17,12 @@ On 15 December 2026, staff at Sairon Fieldworks, a fictional survey company in L
 
 ## Project status
 
-The first case and design note are ready for mentor review. Application development has not started. After review, I plan to address feedback and confirm the implementation scope before writing code.
+Step 3 is in progress. [extraction.py](extraction.py) loads evidence, defines the event format for a language model and checks returned fields, timestamps and verbatim quotes. Python attaches the source filename and line numbers. The tests use simulated model responses. Live model integration and timeline generation are pending.
+
+Run the offline checks from the project root with Python 3.10 or later.
+
+```sh
+python3 -B -m unittest discover -s tests -v
+```
+
+The reference checks verify the `must_find` entries and citations in the answer key. They do not measure a model's accuracy.

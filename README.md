@@ -15,14 +15,47 @@ On 15 December 2026, staff at Sairon Fieldworks, a fictional survey company in L
 3. Read [DESIGN.md](DESIGN.md) for the proposed approach to tracking sources, extracting events, finding relevant passages and checking quotations.
 4. Open [solution.json](cases/case_01/solution.json) last. It contains the reference answer, key clues, timeline and supporting quotations. Keeping it separate from the evidence lets reviewers reach their own conclusions before comparing findings.
 
-## Project status
+## Run the Case 1 timeline
 
-Step 3 is in progress. [extraction.py](extraction.py) loads evidence, defines the event format for a language model and checks returned fields, timestamps and verbatim quotes. Python attaches the source filename and line numbers. The tests use simulated model responses. Live model integration and timeline generation are pending.
-
-Run the offline checks from the project root with Python 3.10 or later.
+The commands below use Python 3.14 and [Ollama](https://ollama.com/download). Use your Python executable if it has a different name. From the repository root, create a virtual environment and install the JSON Schema validator.
 
 ```sh
-python3 -B -m unittest discover -s tests -v
+python3.14 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
 ```
 
-The reference checks verify the `must_find` entries and citations in the answer key. They do not measure a model's accuracy.
+The tests use offline examples and simulated responses. For a live run, start Ollama locally. If the desktop app is already serving requests, skip this command. Otherwise, run it in a separate terminal.
+
+```sh
+OLLAMA_NO_CLOUD=1 ollama serve
+```
+
+In the project terminal, download the model once and run the extraction and evaluation separately.
+
+```sh
+ollama pull qwen3:4b
+mkdir -p runs
+python timeline.py cases/case_01 > runs/case_01.json
+python evaluate.py runs/case_01.json --case cases/case_01
+```
+
+[llm_client.py](llm_client.py) sends a single document per request to the local Ollama server on port 11434. The request includes the event schema, temperature zero and thinking disabled. To compare a larger model, pull `qwen3:8b` and pass `--model qwen3:8b` to the timeline command. Use a separate output filename for each run.
+
+### Reading the result
+
+- `timeline` orders dated events by their UTC instant and retains each original offset. Claims and approximate times keep their labels. Multiple accounts of one event remain separate.
+- `undated` keeps statements without a usable time. Each accepted event links back to its source file, line numbers and verbatim passage.
+- `time_reviews` shows the proposed and retained times for claims where Python changed the precision or withheld an unsupported time. This deliberately leaves some events undated, including emails whose send time appears only in a separate header.
+- `issues` identifies rejected records or documents that need review. The timeline command exits with status 2 for a partial result. Status 1 indicates a failed run.
+
+The schema restricts quotations to eligible lines in the current document. It excludes common metadata labels, greetings and interviewer prompts. This approach works best for short files with one statement per line. The model can still combine several actions in a long paragraph.
+
+Only [evaluate.py](evaluate.py) opens the answer key during a live run. It rechecks the citations and chronological order, then checks the six required events against their actors, times, precision and source passages. Review the action text beside each match. A correct quotation can still be misinterpreted. A missing match may also mean the model cited a different passage.
+
+### Case 1 verification
+
+A local run on 25 December 2026 with Ollama 0.40.25 and `qwen3:4b` processed all eight documents. It produced 29 dated and 13 undated entries. All 42 quotes matched the original source lines. The evaluator matched all six required timeline events. For example, the credential grant at 18:12:16 and the camera observation at 18:12:20 remained separate. These checks measure coverage of the selected events. They do not establish the accuracy of every extracted action.
+
+Step 3 covers extraction and timeline reconstruction. Contradiction detection, suspect assessment and the final investigation report are planned for Step 4.

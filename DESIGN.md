@@ -6,11 +6,11 @@ Python reads UTF-8 text files in the case's `evidence/` folder. It checks each d
 
 ## From documents to a timeline
 
-I would give the language model one document at a time and request one JSON object per event. Each event has `who`, `what`, `where`, `when` and `exact_quote`, plus the evidence type and time precision. The same instructions apply to interviews, log exports and unfamiliar formats. A denial stays a claim. A badge grant records use of a credential. Identifying the person at the door requires other evidence.
+Ollama receives one document at a time and returns a JSON array with one object per event. Each event has `who`, `what`, `where`, `when` and `exact_quote`, plus the evidence type and time precision. All sources use one schema. A reminder for credential records asks the model to identify the badge. A denial stays a claim. A badge grant records use of a credential. Identifying the person at the door requires other evidence.
 
-Python checks the fields and timestamp, finds the quotation verbatim and attaches the source ID, filename and line range. Missing or ambiguous quotes go back for review. A matching quote confirms the wording. I would still check whether it supports the interpretation.
+The schema limits quotes to complete lines from that document. Python checks fields and times, verifies each quote in the original and attaches its source ID, filename and line range. Missing or ambiguous quotes go back for review. A matching quote confirms the wording. I would still check whether it supports the interpretation.
 
-I would sort dated events by time with their UTC offsets, keep estimates marked and list undated events separately. The footage date determines when a movement happened. The review date tells us when someone wrote the notes.
+Python sorts dated events by time with their UTC offsets, keeps estimates marked and lists undated events separately. It omits interview and review timestamps from the model input to avoid confusing them with incident times. Claims need a clock reading in the quoted line to appear in the dated timeline.
 
 ## Finding and comparing evidence
 

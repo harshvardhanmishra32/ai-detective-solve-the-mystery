@@ -15,12 +15,13 @@ def build_timeline(case, generate):
     documents = load_evidence(case)
     for doc in documents:
         print(f"Reading {doc.filename}", file=sys.stderr)
+        before = len(issues)
         try:
-            events = extract_events(doc, generate)
+            events = extract_events(doc, generate, issues=issues)
         except ValueError as exc:
             issues.append({"document_id": doc.document_id, "reason": str(exc)})
             continue
-        if not events:
+        if not events and len(issues) == before:
             issues.append({"document_id": doc.document_id, "reason": "No events returned"})
         for event in events:
             if event["when"] is None:

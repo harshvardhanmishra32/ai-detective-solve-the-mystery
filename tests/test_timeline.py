@@ -38,6 +38,17 @@ class TimelineTests(unittest.TestCase):
         self.assertIsNone(report["undated"][0]["when"])
         self.assertEqual(report["issues"], [])
 
+    def test_bad_quote_does_not_hide_valid_records(self):
+        good = event("2026-10-14T10:30Z", "Noise 1.")
+        bad = event("2026-10-14T10:32Z", "Invented.")
+        other = event(None, "Noise 2.", "unknown")
+        generate = Mock(side_effect=[json.dumps([good, bad]), json.dumps([other])])
+        report = build_timeline(self.case, generate)
+        self.assertEqual([e["exact_quote"] for e in report["timeline"]], ["Noise 1."])
+        issue, = report["issues"]
+        self.assertEqual((issue["document_id"], issue["index"]), ("A1", 1))
+        self.assertIn("quote", issue["reason"])
+
     def test_incomplete_run_is_explicit(self):
         generate = Mock(side_effect=["[]", "not JSON"])
         report = build_timeline(self.case, generate)

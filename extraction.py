@@ -116,13 +116,27 @@ def check_event(doc: Document, event: dict) -> dict:
     }
 
 
-def extract_events(doc: Document, generate: Callable[[str, str, dict], str]) -> list[dict]:
-    """The model adapter receives instructions and one document, in separate roles."""
+def extract_events(
+    doc: Document, generate: Callable[[str, str, dict], str], *, issues: list | None = None
+) -> list[dict]:
+    """Raise on invalid output, or record rejected items when building a partial timeline."""
     try:
         response = generate(INSTRUCTIONS, doc.text, EVENT_SCHEMA)
         events = json.loads(response)
         if not isinstance(events, list):
             raise ValueError("Expected an array of events")
-        return [check_event(doc, event) for event in events]
+        valid = []
+        for index, event in enumerate(events):
+            try:
+                valid.append(check_event(doc, event))
+            except ValueError as error:
+                if issues is None:
+                    raise
+                issues.append({
+                    "document_id": doc.document_id,
+                    "index": index,
+                    "reason": str(error),
+                })
+        return valid
     except ValueError as error:
         raise ValueError(f"{doc.document_id}: {error}") from error

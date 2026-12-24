@@ -26,7 +26,8 @@ class ExtractionTests(unittest.TestCase):
         camera = documents[4]
         generate = Mock(return_value=json.dumps([EVENT]))
         result, = extract_events(camera, generate)
-        self.assertEqual(generate.call_args.args[1], camera.text)
+        self.assertIn(QUOTE, generate.call_args.args[1])
+        self.assertNotIn("Review completed:", generate.call_args.args[1])
         self.assertEqual(result["document_id"], "E05")
         self.assertEqual(result["source_filename"], camera.filename)
         self.assertEqual((result["line_start"], result["line_end"]), (18, 18))
@@ -54,6 +55,34 @@ class ExtractionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "regular file"):
                 load_evidence(case)
 
+    def test_quote_choices_are_local_to_the_current_document(self):
+        doc = Document("A", "A.txt", "Header\n\n11:20 Ana reported a noise.")
+        partial = dict(EVENT, exact_quote="Ana reported a noise.")
+        generate = Mock(return_value=json.dumps([partial]))
+        with self.assertRaisesRegex(ValueError, "complete source line"):
+            extract_events(doc, generate)
+        schema = generate.call_args.args[2]
+        self.assertEqual(schema["items"]["properties"]["exact_quote"]["enum"],
+                         ["Header", "11:20 Ana reported a noise."])
+        other = Document("B", "B.txt", "Another source.")
+        generate.return_value = "[]"
+        extract_events(other, generate)
+        self.assertNotIn("Ana", str(generate.call_args))
+
+    def test_interview_metadata_cannot_be_cited_as_an_action(self):
+        header = "Interviewed: 4 March 2026, 11:00 IST"
+        answer = "Ana: I did not return."
+        doc = Document("I", "I.txt", f"{header}\nQ: Did you return?\n{answer}")
+        event = dict(EVENT, who="Ana", what="Denied returning", kind="claim",
+                     when=None, precision="unknown", exact_quote=answer)
+        generate = Mock(return_value=json.dumps([event]))
+        result, = extract_events(doc, generate)
+        _, text, schema = generate.call_args.args
+        self.assertNotIn(header, text)
+        self.assertEqual(schema["items"]["properties"]["exact_quote"]["enum"], [answer])
+        self.assertEqual(result["line_start"], 3)
+        self.assertIn(header, doc.text)
+
     def test_preserves_uncertainty_and_multiline_claim(self):
         quote = "I saw a light.\nI don't know who switched it on."
         doc = Document("X1", "X1.txt", "Statement\n" + quote)
@@ -62,6 +91,23 @@ class ExtractionTests(unittest.TestCase):
         result = check_event(doc, event)
         self.assertIsNone(result["when"])
         self.assertEqual((result["line_start"], result["line_end"]), (2, 3))
+
+    def test_claim_time_must_be_grounded_in_its_own_quote(self):
+        for quote, expected in [
+            ("I left at about 13:42.", "approximate"),
+            ("I left at 13:42.", "stated"),
+            ("I left just before 13:42.", "unknown"),
+            ("I left before the 13:42 train.", "unknown"),
+            ("12:00 Ana: Meet at 13:42.", "unknown"),
+            ("13:42 Ana: Meet at 14:20.", "stated"),
+            ("I did not return.", "unknown"),
+            ("I left at 13:42:30.", "unknown"),
+        ]:
+            with self.subTest(quote=quote):
+                event = dict(EVENT, kind="claim", when="2026-04-03T13:42Z", exact_quote=quote)
+                result = check_event(Document("A", "A.txt", quote), event)
+                self.assertEqual(result["precision"], expected)
+                self.assertEqual(result["when"] is None, expected == "unknown")
 
     def test_rejects_bad_model_output(self):
         doc = Document("E05", "E05.txt", QUOTE)

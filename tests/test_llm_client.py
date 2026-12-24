@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 from jsonschema import Draft202012Validator
 
-from extraction import Document, EVENT_SCHEMA, extract_events
+from extraction import Document, extract_events, schema_for
 from llm_client import Ollama
 
 
@@ -13,7 +13,7 @@ class OllamaTests(unittest.TestCase):
     doc = Document("X42", "X42.txt", "A new note.")
 
     def test_local_chat_payload_and_model_switch(self, connect):
-        Draft202012Validator.check_schema(EVENT_SCHEMA)
+        Draft202012Validator.check_schema(schema_for(self.doc))
         connection = connect.return_value
         response = connection.getresponse.return_value
         response.status = 200
@@ -26,7 +26,7 @@ class OllamaTests(unittest.TestCase):
             payload = json.loads(raw)
             self.assertEqual(payload["model"], client.model)
             self.assertEqual(payload["messages"][1], {"role": "user", "content": self.doc.text})
-            self.assertEqual(payload["format"], EVENT_SCHEMA)
+            self.assertEqual(payload["format"], schema_for(self.doc))
             self.assertIs(payload["think"], False)
             self.assertIs(payload["stream"], False)
             self.assertEqual(payload["options"]["temperature"], 0)

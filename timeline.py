@@ -11,13 +11,13 @@ from llm_client import Ollama
 
 
 def build_timeline(case, generate):
-    dated, undated, issues = [], [], []
+    dated, undated, issues, time_reviews = [], [], [], []
     documents = load_evidence(case)
     for doc in documents:
         print(f"Reading {doc.filename}", file=sys.stderr)
         before = len(issues)
         try:
-            events = extract_events(doc, generate, issues=issues)
+            events = extract_events(doc, generate, issues=issues, time_reviews=time_reviews)
         except ValueError as exc:
             issues.append({"document_id": doc.document_id, "reason": str(exc)})
             continue
@@ -37,6 +37,7 @@ def build_timeline(case, generate):
         "timeline": dated,
         "undated": undated,
         "issues": issues,
+        "time_reviews": time_reviews,
     }
 
 

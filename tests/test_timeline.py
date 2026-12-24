@@ -10,7 +10,7 @@ from timeline import build_timeline
 def event(when, quote, precision="stated"):
     return {
         "when": when, "precision": precision, "who": None, "where": None,
-        "kind": "claim", "what": "Reported a noise", "exact_quote": quote,
+        "kind": "observation", "what": "Reported a noise", "exact_quote": quote,
     }
 
 
@@ -37,6 +37,16 @@ class TimelineTests(unittest.TestCase):
         self.assertEqual(report["timeline"][1]["precision"], "approximate")
         self.assertIsNone(report["undated"][0]["when"])
         self.assertEqual(report["issues"], [])
+
+    def test_unsupported_claim_time_is_auditable(self):
+        claim = event("2026-10-14T10:30Z", "Noise 1.") | {"kind": "claim"}
+        generate = Mock(side_effect=[json.dumps([claim]), json.dumps([event(None, "Noise 2.", "unknown")])])
+        report = build_timeline(self.case, generate)
+        self.assertEqual(report["timeline"], [])
+        self.assertEqual(report["undated"][0]["precision"], "unknown")
+        review, = report["time_reviews"]
+        self.assertEqual(review["proposed_when"], claim["when"])
+        self.assertIsNone(review["kept_when"])
 
     def test_bad_quote_does_not_hide_valid_records(self):
         good = event("2026-10-14T10:30Z", "Noise 1.")

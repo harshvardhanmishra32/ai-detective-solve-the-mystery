@@ -13,7 +13,8 @@ On 15 December 2026, staff at Sairon Fieldworks, a fictional survey company in L
 1. Start with the [incident report](cases/case_01/evidence/E01_incident_report.txt) to establish what went missing and when it was discovered.
 2. Use the [eight evidence documents](cases/case_01/evidence/) to build a timeline. Compare the three interviews with CCTV notes and access records. Check the team chat and email thread for equipment handovers and permissions.
 3. Read [DESIGN.md](DESIGN.md) for the proposed approach to tracking sources, extracting events, finding relevant passages and checking quotations.
-4. Open [solution.json](cases/case_01/solution.json) last. It contains the reference answer, key clues, timeline and supporting quotations. Keeping it separate from the evidence lets reviewers reach their own conclusions before comparing findings.
+4. [View the Case 1 sample timeline](examples/case_01_timeline.json) to review Qwen3 4B's output without installing Ollama. Compare each event with its quoted source line.
+5. Open [solution.json](cases/case_01/solution.json) last. It contains the reference answer, key clues, timeline and supporting quotations. Keeping it separate from the evidence lets reviewers reach their own conclusions before comparing findings.
 
 ## Run the Case 1 timeline
 
@@ -55,6 +56,8 @@ The schema restricts quotations to eligible lines in the current document. It ex
 Only [evaluate.py](evaluate.py) opens the answer key during a live run. It rechecks the citations and chronological order, then checks the six required events against their actors, times, precision and source passages. Review the action text beside each match. A correct quotation can still be misinterpreted. A missing match may also mean the model cited a different passage.
 
 ### Case 1 verification
+
+To check the saved sample after installing the Python dependencies, run `python evaluate.py examples/case_01_timeline.json`. The sample preserves the original output. In nine entries, `where` contains the string `"null"` for an unknown location.
 
 A local run on 25 December 2026 with Ollama 0.40.25 and `qwen3:4b` processed all eight documents. It produced 29 dated and 13 undated entries. All 42 quotes matched the original source lines. The evaluator matched all six required timeline events. For example, the credential grant at 18:12:16 and the camera observation at 18:12:20 remained separate. These checks measure coverage of the selected events. They do not establish the accuracy of every extracted action.
 

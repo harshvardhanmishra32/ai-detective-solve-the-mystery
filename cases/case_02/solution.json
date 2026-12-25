@@ -1,0 +1,1018 @@
+{
+  "case_id": "case_02",
+  "case_title": "Two Green Covers",
+  "incident_date": "2026-12-10",
+  "timezone": "UTC+05:30",
+  "investigation_question": "Who handed the pouch containing the 24 signed G-18 originals to the clerk at H1, where did it go and was that route authorized?",
+  "missing_asset": {
+    "asset_id": "G-18",
+    "description": "24 original signed consent forms from survey round G-18",
+    "last_reported_location": "Sealed pouch in the scanning van collection crate, inferred from the ticket trail",
+    "citations": [
+      {
+        "document_id": "E01",
+        "source_filename": "E01_records_shortage.txt",
+        "exact_quote": "16:46 Devika Raina checked the packing bench and the bottom shelf of the records cupboard. The 24 signed originals were still missing."
+      },
+      {
+        "document_id": "E02",
+        "source_filename": "E02_packing_book.txt",
+        "exact_quote": "15:44 Rishit Mathur sealed 24 original signed G-18 consent forms in pouch 4821."
+      },
+      {
+        "document_id": "E03",
+        "source_filename": "E03_hatch_journal.txt",
+        "exact_quote": "16:09:36 H1 issued ticket D-72 for intact seal 4821."
+      },
+      {
+        "document_id": "E05",
+        "source_filename": "E05_delivery_receipts.txt",
+        "exact_quote": "16:24 Rishit Mathur witnessed the driver put the sealed blue pouches bearing D-72 and D-73 in the van's collection crate."
+      },
+      {
+        "document_id": "E05",
+        "source_filename": "E05_delivery_receipts.txt",
+        "exact_quote": "16:27 Samar Bedi recorded the scanning van leaving the office grounds with the crate."
+      },
+      {
+        "document_id": "E05",
+        "source_filename": "E05_delivery_receipts.txt",
+        "exact_quote": "16:49 Driver: Both tickets are still attached. The seals are unbroken. I'll wait for your call before I unload."
+      }
+    ]
+  },
+  "culprit": "Ira Sahai",
+  "must_find": {
+    "culprit": "Ira Sahai",
+    "authorized": false,
+    "seal": "4821",
+    "ticket": "D-72",
+    "destination": "scanning_van",
+    "key_events": [
+      {
+        "ref": "T05",
+        "who": "Rishit Mathur",
+        "action": "sealed_signed_originals"
+      },
+      {
+        "ref": "T08",
+        "who": "Rishit Mathur",
+        "action": "first_handover"
+      },
+      {
+        "ref": "T09",
+        "who": "H1",
+        "action": "issued_ticket_for_originals"
+      },
+      {
+        "ref": "T10",
+        "who": "Ira Sahai",
+        "action": "handed_pouch_to_clerk"
+      },
+      {
+        "ref": "T15",
+        "who": "Rishit Mathur",
+        "action": "witnessed_van_loading"
+      },
+      {
+        "ref": "T16",
+        "who": "Samar Bedi",
+        "action": "recorded_van_departure"
+      },
+      {
+        "ref": "T18",
+        "who": "Devika Raina",
+        "action": "discovered_wrong_delivery"
+      },
+      {
+        "ref": "T21",
+        "who": "Devika Raina",
+        "action": "closed_register_without_exception"
+      }
+    ],
+    "contradictions": [
+      {
+        "ref": "C01",
+        "claim": "handed_in_before_rishit",
+        "conflicting_event": "T08"
+      },
+      {
+        "ref": "C02",
+        "claim": "pouch_went_to_records",
+        "conflicting_event": "T15"
+      }
+    ],
+    "false_lead": {
+      "ref": "M01",
+      "who": "Nalin Vardhan",
+      "item": "red_G-18_folder",
+      "explanation": "blank_print_master"
+    }
+  },
+  "conclusion": {
+    "finding": "Ira Sahai handed the originals to the hatch clerk. The pouch went off site in the scanning van without the required exception.",
+    "classification": "Inference",
+    "reasoning": "Rishit sealed the signed forms in 4821. The printer paired 4821 with D-72 at 16:09:36, the moment the camera shows Ira handing over a blue pouch. The driver loaded D-72 and D-73. The van left at 16:27. The register closed without an exception for originals.",
+    "limitation": "The name identifies the person at the hatch. The evidence does not identify who chose the destination or establish intent. The link depends on the packing record, synchronized clocks and tickets staying attached.",
+    "citations": [
+      {
+        "document_id": "E02",
+        "source_filename": "E02_packing_book.txt",
+        "exact_quote": "15:44 Rishit Mathur sealed 24 original signed G-18 consent forms in pouch 4821."
+      },
+      {
+        "document_id": "E03",
+        "source_filename": "E03_hatch_journal.txt",
+        "exact_quote": "The clerk scans the seal as each blue pouch changes hands. The printer issues one ticket per scan. The attached ticket stays on the pouch until the receiving desk signs it in."
+      },
+      {
+        "document_id": "E03",
+        "source_filename": "E03_hatch_journal.txt",
+        "exact_quote": "16:09:36 H1 issued ticket D-72 for intact seal 4821."
+      },
+      {
+        "document_id": "E04",
+        "source_filename": "E04_security_notes.txt",
+        "exact_quote": "The dispatch camera faces the staff side of hatch H1. I checked the picture against the printer clock. They agreed to the second. I identified staff by face."
+      },
+      {
+        "document_id": "E04",
+        "source_filename": "E04_security_notes.txt",
+        "exact_quote": "16:09:36 Ira Sahai passed a blue pouch to the clerk at H1."
+      },
+      {
+        "document_id": "E04",
+        "source_filename": "E04_security_notes.txt",
+        "exact_quote": "The hatch recording runs continuously from 16:00 to 16:20. I counted three handovers. The counter lip hides the labels, and the shelves behind the clerk are out of frame."
+      },
+      {
+        "document_id": "E05",
+        "source_filename": "E05_delivery_receipts.txt",
+        "exact_quote": "16:24 Rishit Mathur witnessed the driver put the sealed blue pouches bearing D-72 and D-73 in the van's collection crate."
+      },
+      {
+        "document_id": "E05",
+        "source_filename": "E05_delivery_receipts.txt",
+        "exact_quote": "16:27 Samar Bedi recorded the scanning van leaving the office grounds with the crate."
+      },
+      {
+        "document_id": "E05",
+        "source_filename": "E05_delivery_receipts.txt",
+        "exact_quote": "16:49 Driver: Both tickets are still attached. The seals are unbroken. I'll wait for your call before I unload."
+      },
+      {
+        "document_id": "E06",
+        "source_filename": "E06_release_register.txt",
+        "exact_quote": "The scanning van can take coded worksheets and blank stationery. Signed consent originals stay in the records room unless I sign an exception in this register before departure. A dispatch ticket is a receipt, not an exception."
+      },
+      {
+        "document_id": "E06",
+        "source_filename": "E06_release_register.txt",
+        "exact_quote": "16:55 Devika Raina closed the register for the day. No exceptions for signed originals were issued."
+      }
+    ]
+  },
+  "incident_window": {
+    "handover_to_departure": {
+      "start": "2026-12-10T16:09:36+05:30",
+      "end": "2026-12-10T16:27+05:30",
+      "description": "From the handover at H1 to departure of the scanning van.",
+      "citations": [
+        {
+          "document_id": "E03",
+          "source_filename": "E03_hatch_journal.txt",
+          "exact_quote": "16:09:36 H1 issued ticket D-72 for intact seal 4821."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_security_notes.txt",
+          "exact_quote": "16:09:36 Ira Sahai passed a blue pouch to the clerk at H1."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_delivery_receipts.txt",
+          "exact_quote": "16:24 Rishit Mathur witnessed the driver put the sealed blue pouches bearing D-72 and D-73 in the van's collection crate."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_delivery_receipts.txt",
+          "exact_quote": "16:27 Samar Bedi recorded the scanning van leaving the office grounds with the crate."
+        }
+      ]
+    },
+    "discovery": {
+      "timestamp": "2026-12-10T16:40+05:30",
+      "description": "The records room received worksheets rather than the expected signed originals.",
+      "citations": [
+        {
+          "document_id": "E01",
+          "source_filename": "E01_records_shortage.txt",
+          "exact_quote": "16:40 Devika Raina opened the afternoon delivery in the records room. The G-18 envelope held coded worksheets instead of the signed consent forms listed on the filing sheet."
+        }
+      ]
+    }
+  },
+  "key_clues": [
+    {
+      "clue_id": "K01",
+      "finding": "Both G-18 sets used green covers. They had different seal numbers.",
+      "relevance": "The colour and sheet count alone cannot identify the originals.",
+      "citations": [
+        {
+          "document_id": "E01",
+          "source_filename": "E01_records_shortage.txt",
+          "exact_quote": "I asked the driver to hold the collection bags closed while we checked the paperwork. Both sets of G-18 papers use the same green cover sheet."
+        },
+        {
+          "document_id": "E02",
+          "source_filename": "E02_packing_book.txt",
+          "exact_quote": "15:41 Ira Sahai sealed 24 coded G-18 worksheets in pouch 4812."
+        },
+        {
+          "document_id": "E02",
+          "source_filename": "E02_packing_book.txt",
+          "exact_quote": "15:44 Rishit Mathur sealed 24 original signed G-18 consent forms in pouch 4821."
+        }
+      ]
+    },
+    {
+      "clue_id": "K02",
+      "finding": "The sealed pouches shared a rack before dispatch.",
+      "relevance": "The person who packed a set could hand in a different one.",
+      "citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_packing_book.txt",
+          "exact_quote": "Devika Raina countersigned the counts and seal numbers at 15:51. The three pouches went together on the collection rack by the dispatch hatch."
+        },
+        {
+          "document_id": "E07",
+          "source_filename": "E07_handover_statements.txt",
+          "exact_quote": "Rishit Mathur: I packed one set, then spent a while looking for my pen. When I came back the pouches were together on the rack. I picked up the nearest one. Later I went down to meet the driver."
+        }
+      ]
+    },
+    {
+      "clue_id": "K03",
+      "finding": "The printer assigned D-72 to 4821 at 16:09:36.",
+      "relevance": "The packing record links the signed originals to the ticket.",
+      "citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_packing_book.txt",
+          "exact_quote": "15:44 Rishit Mathur sealed 24 original signed G-18 consent forms in pouch 4821."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_hatch_journal.txt",
+          "exact_quote": "The clerk scans the seal as each blue pouch changes hands. The printer issues one ticket per scan. The attached ticket stays on the pouch until the receiving desk signs it in."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_hatch_journal.txt",
+          "exact_quote": "16:09:36 H1 issued ticket D-72 for intact seal 4821."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_hatch_journal.txt",
+          "exact_quote": "Close of batch: three tickets, no voids or reprints."
+        }
+      ]
+    },
+    {
+      "clue_id": "K04",
+      "finding": "Ira handed a pouch to the clerk at 16:09:36.",
+      "relevance": "The time links two records. The camera cannot show the seal.",
+      "citations": [
+        {
+          "document_id": "E03",
+          "source_filename": "E03_hatch_journal.txt",
+          "exact_quote": "16:09:36 H1 issued ticket D-72 for intact seal 4821."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_security_notes.txt",
+          "exact_quote": "The dispatch camera faces the staff side of hatch H1. I checked the picture against the printer clock. They agreed to the second. I identified staff by face."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_security_notes.txt",
+          "exact_quote": "16:09:36 Ira Sahai passed a blue pouch to the clerk at H1."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_security_notes.txt",
+          "exact_quote": "The hatch recording runs continuously from 16:00 to 16:20. I counted three handovers. The counter lip hides the labels, and the shelves behind the clerk are out of frame."
+        }
+      ]
+    },
+    {
+      "clue_id": "K05",
+      "finding": "D-71 reached the records room, where Devika found worksheets.",
+      "relevance": "This provides a separate check on the reconstructed route of the other G-18 set.",
+      "citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_packing_book.txt",
+          "exact_quote": "15:41 Ira Sahai sealed 24 coded G-18 worksheets in pouch 4812."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_hatch_journal.txt",
+          "exact_quote": "16:04:12 H1 issued ticket D-71 for intact seal 4812."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_delivery_receipts.txt",
+          "exact_quote": "16:22 Devika Raina accepted ticket D-71 in the records room. The blue pouch was still sealed."
+        },
+        {
+          "document_id": "E01",
+          "source_filename": "E01_records_shortage.txt",
+          "exact_quote": "16:40 Devika Raina opened the afternoon delivery in the records room. The G-18 envelope held coded worksheets instead of the signed consent forms listed on the filing sheet."
+        }
+      ]
+    },
+    {
+      "clue_id": "K06",
+      "finding": "D-72 and D-73 went into the crate that left in the van.",
+      "relevance": "This places the originals off site if the tickets stayed attached.",
+      "citations": [
+        {
+          "document_id": "E03",
+          "source_filename": "E03_hatch_journal.txt",
+          "exact_quote": "The clerk scans the seal as each blue pouch changes hands. The printer issues one ticket per scan. The attached ticket stays on the pouch until the receiving desk signs it in."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_hatch_journal.txt",
+          "exact_quote": "16:09:36 H1 issued ticket D-72 for intact seal 4821."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_delivery_receipts.txt",
+          "exact_quote": "16:24 Rishit Mathur witnessed the driver put the sealed blue pouches bearing D-72 and D-73 in the van's collection crate."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_delivery_receipts.txt",
+          "exact_quote": "16:27 Samar Bedi recorded the scanning van leaving the office grounds with the crate."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_delivery_receipts.txt",
+          "exact_quote": "16:49 Driver: Both tickets are still attached. The seals are unbroken. I'll wait for your call before I unload."
+        }
+      ]
+    },
+    {
+      "clue_id": "K07",
+      "finding": "The afternoon approval covered coded worksheets and blank cards. The register contained no exception for originals.",
+      "relevance": "A valid ticket alone could not authorize the off-site route.",
+      "citations": [
+        {
+          "document_id": "E06",
+          "source_filename": "E06_release_register.txt",
+          "exact_quote": "The scanning van can take coded worksheets and blank stationery. Signed consent originals stay in the records room unless I sign an exception in this register before departure. A dispatch ticket is a receipt, not an exception."
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_release_register.txt",
+          "exact_quote": "14:10 Devika Raina approved the G-18 coded worksheets and blank route cards for the afternoon van."
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_release_register.txt",
+          "exact_quote": "16:55 Devika Raina closed the register for the day. No exceptions for signed originals were issued."
+        }
+      ]
+    },
+    {
+      "clue_id": "K08",
+      "finding": "Devika handed Nalin a blank master in a red folder.",
+      "relevance": "The print order independently accounts for a second G-18 item seen at reception.",
+      "citations": [
+        {
+          "document_id": "E04",
+          "source_filename": "E04_security_notes.txt",
+          "exact_quote": "16:18:30 Nalin Vardhan walked out through reception carrying a red folder."
+        },
+        {
+          "document_id": "E07",
+          "source_filename": "E07_handover_statements.txt",
+          "exact_quote": "Nalin Vardhan: I had to get the route cards ready for tomorrow. I took a blue pouch up to the hatch and went back to my desk. The red folder I took to the print shop had G-18 across the front."
+        },
+        {
+          "document_id": "E08",
+          "source_filename": "E08_print_desk_chat.txt",
+          "exact_quote": "15:39 Devika Raina: Yes. I'll put a clean master in the red G-18 folder. Please ask for single-sided copies this time."
+        },
+        {
+          "document_id": "E08",
+          "source_filename": "E08_print_desk_chat.txt",
+          "exact_quote": "16:16 Devika Raina: Nalin, I've just handed you the red folder with the blank master. The order slip is clipped inside."
+        },
+        {
+          "document_id": "E08",
+          "source_filename": "E08_print_desk_chat.txt",
+          "exact_quote": "16:31 Nalin Vardhan: The shop has the master. They're running off fifty copies now."
+        }
+      ]
+    }
+  ],
+  "true_timeline": [
+    {
+      "event_id": "T01",
+      "timestamp": "2026-12-10T14:10+05:30",
+      "people": [
+        "Devika Raina"
+      ],
+      "description": "Devika approved the worksheets and blank cards for the van.",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E06",
+          "source_filename": "E06_release_register.txt",
+          "exact_quote": "14:10 Devika Raina approved the G-18 coded worksheets and blank route cards for the afternoon van."
+        }
+      ]
+    },
+    {
+      "event_id": "T02",
+      "timestamp": "2026-12-10T15:36+05:30",
+      "people": [
+        "Nalin Vardhan"
+      ],
+      "description": "Nalin asked for another batch of blank forms.",
+      "location": "Field supplies channel",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E08",
+          "source_filename": "E08_print_desk_chat.txt",
+          "exact_quote": "15:36 Nalin Vardhan: We're short of blank consent forms for G-18. Can the shop do another batch before closing?"
+        }
+      ]
+    },
+    {
+      "event_id": "T03",
+      "timestamp": "2026-12-10T15:39+05:30",
+      "people": [
+        "Devika Raina"
+      ],
+      "description": "Devika offered a blank master for copying.",
+      "location": "Field supplies channel",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E08",
+          "source_filename": "E08_print_desk_chat.txt",
+          "exact_quote": "15:39 Devika Raina: Yes. I'll put a clean master in the red G-18 folder. Please ask for single-sided copies this time."
+        }
+      ]
+    },
+    {
+      "event_id": "T04",
+      "timestamp": "2026-12-10T15:41+05:30",
+      "people": [
+        "Ira Sahai"
+      ],
+      "description": "Ira sealed the coded worksheets in 4812.",
+      "location": "Survey preparation bench",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_packing_book.txt",
+          "exact_quote": "15:41 Ira Sahai sealed 24 coded G-18 worksheets in pouch 4812."
+        }
+      ]
+    },
+    {
+      "event_id": "T05",
+      "timestamp": "2026-12-10T15:44+05:30",
+      "people": [
+        "Rishit Mathur"
+      ],
+      "description": "Rishit sealed the signed originals in 4821.",
+      "location": "Survey preparation bench",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_packing_book.txt",
+          "exact_quote": "15:44 Rishit Mathur sealed 24 original signed G-18 consent forms in pouch 4821."
+        }
+      ]
+    },
+    {
+      "event_id": "T06",
+      "timestamp": "2026-12-10T15:48+05:30",
+      "people": [
+        "Nalin Vardhan"
+      ],
+      "description": "Nalin sealed blank cards in 4860.",
+      "location": "Survey preparation bench",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_packing_book.txt",
+          "exact_quote": "15:48 Nalin Vardhan sealed the blank route cards in pouch 4860."
+        }
+      ]
+    },
+    {
+      "event_id": "T07",
+      "timestamp": "2026-12-10T15:51+05:30",
+      "people": [
+        "Devika Raina"
+      ],
+      "description": "Devika countersigned the counts and seal numbers. The three pouches shared a rack before dispatch.",
+      "location": "Survey preparation bench",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_packing_book.txt",
+          "exact_quote": "Devika Raina countersigned the counts and seal numbers at 15:51. The three pouches went together on the collection rack by the dispatch hatch."
+        }
+      ]
+    },
+    {
+      "event_id": "T08",
+      "timestamp": "2026-12-10T16:04:12+05:30",
+      "people": [
+        "Rishit Mathur"
+      ],
+      "description": "Rishit made the first handover. H1 issued D-71 for 4812.",
+      "location": "Dispatch hatch H1",
+      "classification": "Corroborated fact",
+      "citations": [
+        {
+          "document_id": "E03",
+          "source_filename": "E03_hatch_journal.txt",
+          "exact_quote": "16:04:12 H1 issued ticket D-71 for intact seal 4812."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_security_notes.txt",
+          "exact_quote": "16:04:12 Rishit Mathur passed a blue pouch to the clerk at H1."
+        }
+      ]
+    },
+    {
+      "event_id": "T09",
+      "timestamp": "2026-12-10T16:09:36+05:30",
+      "people": [],
+      "description": "H1 printed D-72 for intact seal 4821.",
+      "location": "Dispatch hatch H1",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E03",
+          "source_filename": "E03_hatch_journal.txt",
+          "exact_quote": "16:09:36 H1 issued ticket D-72 for intact seal 4821."
+        }
+      ]
+    },
+    {
+      "event_id": "T10",
+      "timestamp": "2026-12-10T16:09:36+05:30",
+      "people": [
+        "Ira Sahai"
+      ],
+      "description": "Ira handed a blue pouch to the clerk.",
+      "location": "Dispatch hatch H1",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E04",
+          "source_filename": "E04_security_notes.txt",
+          "exact_quote": "16:09:36 Ira Sahai passed a blue pouch to the clerk at H1."
+        }
+      ]
+    },
+    {
+      "event_id": "T11",
+      "timestamp": "2026-12-10T16:13:05+05:30",
+      "people": [
+        "Nalin Vardhan"
+      ],
+      "description": "Nalin handed over a blue pouch as H1 issued D-73 for 4860.",
+      "location": "Dispatch hatch H1",
+      "classification": "Corroborated fact",
+      "citations": [
+        {
+          "document_id": "E03",
+          "source_filename": "E03_hatch_journal.txt",
+          "exact_quote": "16:13:05 H1 issued ticket D-73 for intact seal 4860."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_security_notes.txt",
+          "exact_quote": "16:13:05 Nalin Vardhan passed a blue pouch to the clerk at H1."
+        }
+      ]
+    },
+    {
+      "event_id": "T12",
+      "timestamp": "2026-12-10T16:16+05:30",
+      "people": [
+        "Devika Raina",
+        "Nalin Vardhan"
+      ],
+      "description": "Devika reported handing Nalin the blank print master.",
+      "location": "Field supplies channel",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E08",
+          "source_filename": "E08_print_desk_chat.txt",
+          "exact_quote": "16:16 Devika Raina: Nalin, I've just handed you the red folder with the blank master. The order slip is clipped inside."
+        }
+      ]
+    },
+    {
+      "event_id": "T13",
+      "timestamp": "2026-12-10T16:18:30+05:30",
+      "people": [
+        "Nalin Vardhan"
+      ],
+      "description": "Nalin carried a red folder through reception.",
+      "location": "Reception",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E04",
+          "source_filename": "E04_security_notes.txt",
+          "exact_quote": "16:18:30 Nalin Vardhan walked out through reception carrying a red folder."
+        }
+      ]
+    },
+    {
+      "event_id": "T14",
+      "timestamp": "2026-12-10T16:22+05:30",
+      "people": [
+        "Devika Raina"
+      ],
+      "description": "Devika received D-71 still sealed.",
+      "location": "Records room",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_delivery_receipts.txt",
+          "exact_quote": "16:22 Devika Raina accepted ticket D-71 in the records room. The blue pouch was still sealed."
+        }
+      ]
+    },
+    {
+      "event_id": "T15",
+      "timestamp": "2026-12-10T16:24+05:30",
+      "people": [
+        "Rishit Mathur"
+      ],
+      "description": "Rishit witnessed the driver loading D-72 and D-73 into the crate.",
+      "location": "Loading bay",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_delivery_receipts.txt",
+          "exact_quote": "16:24 Rishit Mathur witnessed the driver put the sealed blue pouches bearing D-72 and D-73 in the van's collection crate."
+        }
+      ]
+    },
+    {
+      "event_id": "T16",
+      "timestamp": "2026-12-10T16:27+05:30",
+      "people": [
+        "Samar Bedi"
+      ],
+      "description": "Samar recorded the van leaving with the crate.",
+      "location": "Office grounds",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_delivery_receipts.txt",
+          "exact_quote": "16:27 Samar Bedi recorded the scanning van leaving the office grounds with the crate."
+        }
+      ]
+    },
+    {
+      "event_id": "T17",
+      "timestamp": "2026-12-10T16:31+05:30",
+      "people": [
+        "Nalin Vardhan"
+      ],
+      "description": "Nalin reported that the shop was making copies.",
+      "location": "Field supplies channel",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E08",
+          "source_filename": "E08_print_desk_chat.txt",
+          "exact_quote": "16:31 Nalin Vardhan: The shop has the master. They're running off fifty copies now."
+        }
+      ]
+    },
+    {
+      "event_id": "T18",
+      "timestamp": "2026-12-10T16:40+05:30",
+      "people": [
+        "Devika Raina"
+      ],
+      "description": "Devika found worksheets where she expected signed originals.",
+      "location": "Records room",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E01",
+          "source_filename": "E01_records_shortage.txt",
+          "exact_quote": "16:40 Devika Raina opened the afternoon delivery in the records room. The G-18 envelope held coded worksheets instead of the signed consent forms listed on the filing sheet."
+        }
+      ]
+    },
+    {
+      "event_id": "T19",
+      "timestamp": "2026-12-10T16:46+05:30",
+      "people": [
+        "Devika Raina"
+      ],
+      "description": "Devika could not locate the 24 signed originals.",
+      "location": "Packing bench and records cupboard",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E01",
+          "source_filename": "E01_records_shortage.txt",
+          "exact_quote": "16:46 Devika Raina checked the packing bench and the bottom shelf of the records cupboard. The 24 signed originals were still missing."
+        }
+      ]
+    },
+    {
+      "event_id": "T20",
+      "timestamp": "2026-12-10T16:49+05:30",
+      "people": [],
+      "description": "The driver reported unbroken seals and attached tickets.",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_delivery_receipts.txt",
+          "exact_quote": "16:49 Driver: Both tickets are still attached. The seals are unbroken. I'll wait for your call before I unload."
+        }
+      ]
+    },
+    {
+      "event_id": "T21",
+      "timestamp": "2026-12-10T16:55+05:30",
+      "people": [
+        "Devika Raina"
+      ],
+      "description": "Devika closed the register with no exceptions issued.",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E06",
+          "source_filename": "E06_release_register.txt",
+          "exact_quote": "16:55 Devika Raina closed the register for the day. No exceptions for signed originals were issued."
+        }
+      ]
+    }
+  ],
+  "contradictions": [
+    {
+      "contradiction_id": "C01",
+      "original_claim": "Ira recalled handing over her pouch before Rishit did.",
+      "original_citations": [
+        {
+          "document_id": "E07",
+          "source_filename": "E07_handover_statements.txt",
+          "exact_quote": "Ira Sahai: I remember handing my pouch to the clerk before Rishit Mathur handed his over. I put the pouch down, waited for the printer and went back for the green covers. I'm fairly sure the pouch I handed in went to the records room."
+        }
+      ],
+      "conflicting_evidence": "The footage shows Rishit handing over at 16:04:12 and Ira at 16:09:36.",
+      "conflicting_citations": [
+        {
+          "document_id": "E04",
+          "source_filename": "E04_security_notes.txt",
+          "exact_quote": "16:04:12 Rishit Mathur passed a blue pouch to the clerk at H1."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_security_notes.txt",
+          "exact_quote": "16:09:36 Ira Sahai passed a blue pouch to the clerk at H1."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_security_notes.txt",
+          "exact_quote": "The hatch recording runs continuously from 16:00 to 16:20. I counted three handovers. The counter lip hides the labels, and the shelves behind the clerk are out of frame."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_hatch_journal.txt",
+          "exact_quote": "16:04:12 H1 issued ticket D-71 for intact seal 4812."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_hatch_journal.txt",
+          "exact_quote": "16:09:36 H1 issued ticket D-72 for intact seal 4821."
+        }
+      ],
+      "explanation": "The sequence is reversed. The printer times corroborate the order of the scans but cannot identify the people on their own."
+    },
+    {
+      "contradiction_id": "C02",
+      "original_claim": "Ira thought her handover went to the records room.",
+      "original_citations": [
+        {
+          "document_id": "E07",
+          "source_filename": "E07_handover_statements.txt",
+          "exact_quote": "Ira Sahai: I remember handing my pouch to the clerk before Rishit Mathur handed his over. I put the pouch down, waited for the printer and went back for the green covers. I'm fairly sure the pouch I handed in went to the records room."
+        }
+      ],
+      "conflicting_evidence": "Her handover matches D-72. D-71 reached records and D-72 went into the van.",
+      "conflicting_citations": [
+        {
+          "document_id": "E03",
+          "source_filename": "E03_hatch_journal.txt",
+          "exact_quote": "The clerk scans the seal as each blue pouch changes hands. The printer issues one ticket per scan. The attached ticket stays on the pouch until the receiving desk signs it in."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_hatch_journal.txt",
+          "exact_quote": "16:09:36 H1 issued ticket D-72 for intact seal 4821."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_security_notes.txt",
+          "exact_quote": "The dispatch camera faces the staff side of hatch H1. I checked the picture against the printer clock. They agreed to the second. I identified staff by face."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_security_notes.txt",
+          "exact_quote": "16:09:36 Ira Sahai passed a blue pouch to the clerk at H1."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_delivery_receipts.txt",
+          "exact_quote": "16:22 Devika Raina accepted ticket D-71 in the records room. The blue pouch was still sealed."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_delivery_receipts.txt",
+          "exact_quote": "16:24 Rishit Mathur witnessed the driver put the sealed blue pouches bearing D-72 and D-73 in the van's collection crate."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_delivery_receipts.txt",
+          "exact_quote": "16:27 Samar Bedi recorded the scanning van leaving the office grounds with the crate."
+        }
+      ],
+      "explanation": "The receipt trail contradicts her recollection of the destination. It does not establish a deliberate falsehood."
+    }
+  ],
+  "alternative_suspects": [
+    {
+      "name": "Rishit Mathur",
+      "reason_for_consideration": "He packed the signed forms and witnessed the loading.",
+      "supporting_citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_packing_book.txt",
+          "exact_quote": "15:44 Rishit Mathur sealed 24 original signed G-18 consent forms in pouch 4821."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_delivery_receipts.txt",
+          "exact_quote": "16:24 Rishit Mathur witnessed the driver put the sealed blue pouches bearing D-72 and D-73 in the van's collection crate."
+        }
+      ],
+      "counter_evidence": "His handover matches 4812, the worksheet pouch delivered to records.",
+      "counter_citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_packing_book.txt",
+          "exact_quote": "15:41 Ira Sahai sealed 24 coded G-18 worksheets in pouch 4812."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_hatch_journal.txt",
+          "exact_quote": "16:04:12 H1 issued ticket D-71 for intact seal 4812."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_security_notes.txt",
+          "exact_quote": "16:04:12 Rishit Mathur passed a blue pouch to the clerk at H1."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_delivery_receipts.txt",
+          "exact_quote": "16:22 Devika Raina accepted ticket D-71 in the records room. The blue pouch was still sealed."
+        },
+        {
+          "document_id": "E01",
+          "source_filename": "E01_records_shortage.txt",
+          "exact_quote": "16:40 Devika Raina opened the afternoon delivery in the records room. The G-18 envelope held coded worksheets instead of the signed consent forms listed on the filing sheet."
+        }
+      ],
+      "assessment": "Packing the originals and witnessing the departure do not put him at the second handover."
+    },
+    {
+      "name": "Nalin Vardhan",
+      "reason_for_consideration": "He handed over a pouch and carried a G-18 folder outside.",
+      "supporting_citations": [
+        {
+          "document_id": "E04",
+          "source_filename": "E04_security_notes.txt",
+          "exact_quote": "16:13:05 Nalin Vardhan passed a blue pouch to the clerk at H1."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_security_notes.txt",
+          "exact_quote": "16:18:30 Nalin Vardhan walked out through reception carrying a red folder."
+        },
+        {
+          "document_id": "E07",
+          "source_filename": "E07_handover_statements.txt",
+          "exact_quote": "Nalin Vardhan: I had to get the route cards ready for tomorrow. I took a blue pouch up to the hatch and went back to my desk. The red folder I took to the print shop had G-18 across the front."
+        }
+      ],
+      "counter_evidence": "His handover matches D-73 and the route cards. Devika confirmed the separate print job.",
+      "counter_citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_packing_book.txt",
+          "exact_quote": "15:48 Nalin Vardhan sealed the blank route cards in pouch 4860."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_hatch_journal.txt",
+          "exact_quote": "16:13:05 H1 issued ticket D-73 for intact seal 4860."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_security_notes.txt",
+          "exact_quote": "16:13:05 Nalin Vardhan passed a blue pouch to the clerk at H1."
+        },
+        {
+          "document_id": "E08",
+          "source_filename": "E08_print_desk_chat.txt",
+          "exact_quote": "16:16 Devika Raina: Nalin, I've just handed you the red folder with the blank master. The order slip is clipped inside."
+        }
+      ],
+      "assessment": "The forms and the cards shared a van, but their tickets differ."
+    }
+  ],
+  "misleading_clues": [
+    {
+      "misleading_clue_id": "M01",
+      "observation": "Nalin left with a red folder he described as marked G-18.",
+      "citations": [
+        {
+          "document_id": "E04",
+          "source_filename": "E04_security_notes.txt",
+          "exact_quote": "16:18:30 Nalin Vardhan walked out through reception carrying a red folder."
+        },
+        {
+          "document_id": "E07",
+          "source_filename": "E07_handover_statements.txt",
+          "exact_quote": "Nalin Vardhan: I had to get the route cards ready for tomorrow. I took a blue pouch up to the hatch and went back to my desk. The red folder I took to the print shop had G-18 across the front."
+        }
+      ],
+      "explanation": "Devika provided a blank master to make copies. The camera cannot establish every item in the folder.",
+      "supporting_citations": [
+        {
+          "document_id": "E08",
+          "source_filename": "E08_print_desk_chat.txt",
+          "exact_quote": "15:36 Nalin Vardhan: We're short of blank consent forms for G-18. Can the shop do another batch before closing?"
+        },
+        {
+          "document_id": "E08",
+          "source_filename": "E08_print_desk_chat.txt",
+          "exact_quote": "15:39 Devika Raina: Yes. I'll put a clean master in the red G-18 folder. Please ask for single-sided copies this time."
+        },
+        {
+          "document_id": "E08",
+          "source_filename": "E08_print_desk_chat.txt",
+          "exact_quote": "16:16 Devika Raina: Nalin, I've just handed you the red folder with the blank master. The order slip is clipped inside."
+        },
+        {
+          "document_id": "E08",
+          "source_filename": "E08_print_desk_chat.txt",
+          "exact_quote": "16:31 Nalin Vardhan: The shop has the master. They're running off fifty copies now."
+        }
+      ]
+    }
+  ],
+  "unknowns": [
+    "Who selected the route after the hatch handover.",
+    "Whether anyone noticed the mismatch before the van left.",
+    "Whether the two green covers contributed to a mistake.",
+    "Whether the originals were later returned or copied.",
+    "Whether any participant intended to send signed originals off site."
+  ]
+}

@@ -8,7 +8,7 @@ On 15 December 2026, staff at Sairon Fieldworks, a fictional survey company in L
 
 **Who removed SF-LT-027 from Cedar Meeting Room, and was the removal authorized?**
 
-## Recommended review order
+### Recommended review order
 
 1. Start with the [incident report](cases/case_01/evidence/E01_incident_report.txt) to establish what went missing and when it was discovered.
 2. Use the [eight evidence documents](cases/case_01/evidence/) to build a timeline. Compare the three interviews with CCTV notes and access records. Check the team chat and email thread for equipment handovers and permissions.
@@ -16,7 +16,15 @@ On 15 December 2026, staff at Sairon Fieldworks, a fictional survey company in L
 4. [View the Case 1 sample timeline](examples/case_01_timeline.json) to review Qwen3 4B's output without installing Ollama. Compare each event with its quoted source line.
 5. Open [solution.json](cases/case_01/solution.json) last. It contains the reference answer, key clues, timeline and supporting quotations. Keeping it separate from the evidence lets reviewers reach their own conclusions before comparing findings.
 
-## Run the Case 1 timeline
+## Case 2: Two Green Covers
+
+On 10 December 2026, the records desk at Sairon Fieldworks in Lucknow received 24 coded worksheets. The filing sheet called for 24 signed consent forms. Both sets belonged to survey round G-18 and used the same green cover.
+
+**Who handed the pouch containing the signed originals to the clerk at H1, where did it go and was that route authorized?**
+
+Start with the [records discrepancy report](cases/case_02/evidence/E01_records_shortage.txt). Use the [eight documents](cases/case_02/evidence/) to follow each pouch from the packing bench to its destination. Keep the identity of the person who handed it over separate from the question of who chose its route. When you have a finding, compare it with the [Case 2 reference answer](cases/case_02/solution.json).
+
+## Run a timeline
 
 The commands below use Python 3.14 and [Ollama](https://ollama.com/download). Use your Python executable if it has a different name. From the repository root, create a virtual environment and install the JSON Schema validator.
 
@@ -42,6 +50,13 @@ python timeline.py cases/case_01 > runs/case_01.json
 python evaluate.py runs/case_01.json --case cases/case_01
 ```
 
+For Case 2, use the same model and a separate output file.
+
+```sh
+python timeline.py cases/case_02 > runs/case_02.json
+python evaluate.py runs/case_02.json --case cases/case_02
+```
+
 [llm_client.py](llm_client.py) sends a single document per request to the local Ollama server on port 11434. The request includes the event schema, temperature zero and thinking disabled. To compare a larger model, pull `qwen3:8b` and pass `--model qwen3:8b` to the timeline command. Use a separate output filename for each run.
 
 ### Reading the result
@@ -53,7 +68,7 @@ python evaluate.py runs/case_01.json --case cases/case_01
 
 The schema restricts quotations to eligible lines in the current document. It excludes common metadata labels, greetings and interviewer prompts. This approach works best for short files with one statement per line. The model can still combine several actions in a long paragraph.
 
-Only [evaluate.py](evaluate.py) opens the answer key during a live run. It rechecks the citations and chronological order, then checks the six required events against their actors, times, precision and source passages. Review the action text beside each match. A correct quotation can still be misinterpreted. A missing match may also mean the model cited a different passage.
+Only [evaluate.py](evaluate.py) opens the answer key during a live run. It rechecks the citations and chronological order, then checks the required events against their actors, times, precision and source passages. Case 1 has six required events and Case 2 has eight. Review the action text beside each match. A correct quotation can still be misinterpreted. A missing match may also mean the model cited a different passage.
 
 ### Case 1 verification
 
@@ -61,4 +76,14 @@ To check the saved sample after installing the Python dependencies, run `python 
 
 A local run on 25 December 2026 with Ollama 0.40.25 and `qwen3:4b` processed all eight documents. It produced 29 dated and 13 undated entries. All 42 quotes matched the original source lines. The evaluator matched all six required timeline events. For example, the credential grant at 18:12:16 and the camera observation at 18:12:20 remained separate. These checks measure coverage of the selected events. They do not establish the accuracy of every extracted action.
 
-Step 3 covers extraction and timeline reconstruction. Contradiction detection, suspect assessment and the final investigation report are planned for Step 4.
+### Case 2 verification
+
+On 26 December 2026, the same model processed all eight Case 2 documents with the existing pipeline. It returned 24 dated and four undated entries. All 28 quotations matched their source lines and all eight required timeline events passed the evaluator. Python withheld four unsupported timestamps.
+
+The model labelled the four camera observations in E04 as claims. It also dropped the uncertainty in one witness's recollection in E07. Read the quoted text before assessing either source. The timeline score does not check these distinctions.
+
+The [Case 2 tests](tests/test_case_02.py) separately check the evidence trail by matching seal numbers, tickets and handover times. These checks validate the case design. They do not run during extraction or measure the model's ability to solve the mystery.
+
+## Project status
+
+Step 3 covers extraction and timeline reconstruction. Case 2 is ready for Step 4. Automated contradiction detection, suspect assessment and the final investigation report are still pending.

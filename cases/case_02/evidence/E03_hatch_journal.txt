@@ -1,0 +1,12 @@
+Document ID: E03
+Document type: Dispatch hatch printer journal
+Source: Transfer counter H1, Sairon Fieldworks
+Date: 10 December 2026 (IST)
+
+The clerk scans the seal as each blue pouch changes hands. The printer issues one ticket per scan. The attached ticket stays on the pouch until the receiving desk signs it in.
+
+16:04:12 H1 issued ticket D-71 for intact seal 4812.
+16:09:36 H1 issued ticket D-72 for intact seal 4821.
+16:13:05 H1 issued ticket D-73 for intact seal 4860.
+
+Close of batch: three tickets, no voids or reprints.

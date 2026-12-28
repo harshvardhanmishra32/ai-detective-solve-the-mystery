@@ -15,7 +15,8 @@ def permission(trail, finding, question):
     policy = trail.search("approval approved permissions exception exceptions authorization register approvals")
     facts = finding["facts"]
     if "take" in facts:
-        approvals = [p for p in policy if mentions(p.text, "approved")]
+        approvals = [p for p in policy if mentions(p.text, "approved")
+                     and not re.search(r"\b(not|never|without)\b", p.text, re.I)]
         matching = [p for p in approvals if mentions(p.text, facts["take"])]
         exact = [p for p in matching if mentions(p.text, facts["audience"])]
         closed = only(p for p in policy if re.search(r"only .*approvals", p.text, re.I)
@@ -37,7 +38,9 @@ def permission(trail, finding, question):
     subject = search_terms(question)
     # A batch number alone can refer to different materials in the same batch.
     terms = {t for t in subject if t.isalpha() and t not in {"authorized", "route", "removal"}}
-    decisions = [p for p in policy if terms & search_terms(p.text)]
+    requested_ids = codes({"exact_quote": question})
+    decisions = [p for p in policy if terms & search_terms(p.text)
+                 and (not codes(p.citation()) or not requested_ids or codes(p.citation()) & requested_ids)]
     refusals = [p for p in decisions if denial.search(p.text)]
     grants = [p for p in decisions if re.search(r"\b(approved|authorized|permitted)\b", p.text, re.I)
               and not re.search(r"\b(not|never|without)\b", p.text, re.I)]
@@ -45,7 +48,7 @@ def permission(trail, finding, question):
              and subject & search_terms(p.text)]
     if not rules or bool(refusals) == bool(grants):
         return unknown
-    if grants and not any(codes({"exact_quote": p.text}) & codes({"exact_quote": question}) for p in grants):
+    if grants and not any(codes(p.citation()) & requested_ids for p in grants):
         return unknown
     if "ticket" in facts and not any(facts["destination"].replace("_", " ") in p.text for p in rules):
         return unknown
@@ -72,11 +75,14 @@ def alternative(trail, finding):
             message = only(e for e in others if e["who"] == action["who"]
                            and mentions(e["exact_quote"], facts["venue"])
                            and instant(receipt).strftime("%Y%m%d%H%M") == instant(e).strftime("%Y%m%d%H%M"))
-            if message and not mentions(receipt["exact_quote"], facts["audience"]):
+            if (message and mentions(receipt["exact_quote"], "played")
+                    and not mentions(receipt["exact_quote"], facts["audience"])):
+                context = [r for r in trail.people[message["who"]]["accounts"]
+                           if re.search(r"check|test", trail.index.passages[r].text, re.I)]
                 return dict(who=message["who"], clue=ref(message), job=job,
                             explanation=f"The message fits {job}, a separate use of the recording for the "
                                         f"{receipt['where']}. The public broadcast had a different job ID.",
-                            refs=event_refs(action, log, receipt) + [sync.ref])
+                            refs=event_refs(action, log, receipt) + [sync.ref, *context])
         return
 
     # A visible container is a lead. Look for the same item in an independent
@@ -101,10 +107,13 @@ def alternative(trail, finding):
             context = [p for p in records if p.document_id == handover.document_id
                        and abs(p.line - handover.line) <= 2 and mentions(p.text, noun)]
             if context:
+                permits = [p.ref for p in records if mentions(p.text, name.split()[0])
+                           and re.search(r"\b(can take|may take|permitted)\b", p.text, re.I)
+                           and search_terms(p.text).intersection(search_terms(handover.text)) - search_terms(name)]
                 return dict(who=name, clue=ref(sighting),
                             explanation=f"The {item[1]} has a separate explanation in the handover record. "
                                         f"The record reads “{handover.text}”",
-                            refs=unique([handover.ref, *[p.ref for p in context], *accounts]))
+                            refs=unique([handover.ref, *[p.ref for p in context], *accounts, *permits]))
 
 
 def assess(people, finding, lead, index, sources):

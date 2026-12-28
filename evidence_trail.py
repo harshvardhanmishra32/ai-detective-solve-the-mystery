@@ -56,7 +56,8 @@ class Trail(Comparisons):
                  and re.search(r"\b(left|exit\w*|leav\w*)\b", e["what"], re.I)
                  and mentions(question, e["where"])]
         action = select(self.generate, question + " Select the sighting of the person leaving with the item.", exits)
-        if not action or re.search(r"\b(no|without|not)\b", action["exact_quote"], re.I):
+        if (not action or re.search(r"\b(no|without|not)\b", action["exact_quote"], re.I)
+                or not re.search(r"\b(carrying|with|holding)\b", action["exact_quote"], re.I)):
             return
         # A matching description must come from outside the camera document.
         def matches(exit_event):
@@ -103,8 +104,15 @@ class Trail(Comparisons):
         if not path:
             return
         origin, action, log, sync, receipt, seal, ticket = path
+        # Check the identified contents against all packing records, including
+        # parcels whose destination is missing. A surviving route is not proof.
         overlap = search_terms(question) & search_terms(origin["exact_quote"])
-        if len(overlap) < 2 or any(overlap <= search_terms(p[0]["exact_quote"]) for p in paths if p[0] != origin):
+        packing = [e for e in self.events if e["document_id"] == origin["document_id"] and e != origin]
+        if len(overlap) < 2 or any(overlap <= search_terms(e["exact_quote"]) for e in packing):
+            return
+        attachment = only(p for p in self.search("attached ticket")
+                          if p.document_id == log["document_id"] and re.search(r"attach|stay", p.text, re.I))
+        if not attachment:
             return
         departure = only(e for e in self.events if e["document_id"] == receipt["document_id"]
                          and instant(e) > instant(receipt)
@@ -123,7 +131,8 @@ class Trail(Comparisons):
                     facts={"seal": seal, "ticket": ticket, "destination": vehicle.replace(" ", "_")},
                     summary=f"{action['who']} handed over the pouch with seal {seal}. Ticket {ticket} links it to the {vehicle}.",
                     limitation="The handover identifies the person at the counter. Who chose the route remains open.",
-                    refs=event_refs(origin, log, action, receipt, departure) + [sync.ref], direct=False)
+                    refs=event_refs(origin, log, action, receipt, departure) + [sync.ref, attachment.ref],
+                    direct=False)
 
     def playback(self, question):
         paths = []
@@ -133,7 +142,8 @@ class Trail(Comparisons):
                 continue
             result = only(e for e in self.events if e["kind"] == "record"
                           and e["document_id"] != log["document_id"] and instant(e) > instant(log)
-                          and job in identifiers(e) and not re.search(r"cancel|abort", e["what"], re.I))
+                          and job in identifiers(e) and re.search(r"\bplayed\b", e["exact_quote"], re.I)
+                          and not re.search(r"cancel|abort|\bnot\b", e["exact_quote"], re.I))
             if result:
                 paths.append((result, action, log, sync, job))
         result = select(self.generate, question + " Select the completed call receipt for the requested audience.",
@@ -161,7 +171,7 @@ class Trail(Comparisons):
         freeze = only(p for p in policies if re.search(r"fixed copy|snapshot", p.text, re.I))
         rule = only(p for p in policies if re.search(r"\bfuture\b", p.text, re.I)
                     and re.search(r"keeps?|retains?|unchanged", p.text, re.I))
-        if not freeze or not rule or not all(
+        if not freeze or not rule or freeze.document_id != rule.document_id or not all(
             any(mentions(rule.text, word) for word in re.findall(r"\b[A-Z]{2,}\b", e["exact_quote"]))
             for e in edits
         ):

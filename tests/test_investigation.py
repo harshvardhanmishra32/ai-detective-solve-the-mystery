@@ -61,6 +61,11 @@ class ReportTests(unittest.TestCase):
                                         if (e["document_id"], e["line_start"]) != ("E01", 13)]
             result = investigate(case, self.timeline, self.generate)
             self.assertIsNone(result["permission"]["authorized"])
+            for asset, expected in [("OTHER-919", None), ("SF-LT-027", True)]:
+                lines[12] = f"I approved removal of the laptop {asset} in writing before the review."
+                doc.write_text("\n".join(lines))
+                result = investigate(case, self.timeline, self.generate)
+                self.assertIs(result["permission"]["authorized"], expected)
 
     def test_conflicting_account_is_not_enough(self):
         for cue in ("black bag", "No laptop", "no matching line"):
@@ -81,7 +86,7 @@ class ReportTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 grade(CASE, investigate(CASE, self.timeline, self.generate) | change)
 
-    def test_package_trail_breaks_without_corresponding_camera_press_or_receipt(self):
+    def test_package_trail_breaks_without_corresponding_handover_or_receipt(self):
         case = ROOT / "cases/case_02"
         timeline = fixture(case, "2026-12-10", [
             ("E02", 9, "claim", "Rishit Mathur", "sealed forms", "bench"),

@@ -6,7 +6,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from extraction import extract_events, load_evidence
+from extraction import PROPERTIES, check_event, extract_events, load_evidence
 from llm_client import Ollama
 
 
@@ -39,6 +39,24 @@ def build_timeline(case, generate):
         "issues": issues,
         "time_reviews": time_reviews,
     }
+
+
+def validate_timeline(case, report):
+    """Recheck the timeline against current evidence without loading an answer key."""
+    documents = {doc.document_id: doc for doc in load_evidence(case)}
+    if report["case_id"] != case.name or report["documents"] != list(documents):
+        raise ValueError("Run and evidence set differ")
+    # Recheck the saved output, including source lines, before downstream use.
+    for group in ("timeline", "undated"):
+        for event in report[group]:
+            raw = {key: event[key] for key in PROPERTIES}
+            if (raw["when"] is None) != (group == "undated"):
+                raise ValueError("Event in wrong time group")
+            if check_event(documents[event["document_id"]], raw) != event:
+                raise ValueError("Saved citation metadata differs from the evidence")
+    times = [datetime.fromisoformat(e["when"].replace("Z", "+00:00")) for e in report["timeline"]]
+    if times != sorted(times):
+        raise ValueError("Timeline out of order")
 
 
 def main():

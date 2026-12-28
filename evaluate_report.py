@@ -1,0 +1,87 @@
+"""Replay a saved investigation offline, then grade the individual must-find targets."""
+
+import argparse
+import json
+from pathlib import Path
+
+from evaluate import evaluate
+from evaluate_conflicts import evaluate_conflicts
+from investigate import investigate
+
+
+def replay(case, saved):
+    responses = iter(saved["model_responses"])
+
+    def generate(instructions, text, schema):
+        try:
+            return json.dumps(next(responses))
+        except StopIteration as exc:
+            raise ValueError("Missing model response") from exc
+
+    rebuilt = investigate(case, saved["events"], generate)
+    if rebuilt != {k: v for k, v in saved.items() if k != "model"}:
+        raise ValueError("Report differs from a replay using current evidence and saved responses")
+    return rebuilt
+
+
+def matches_lead(report, target, reference):
+    """Check the recorded sighting and independent explanation, not generated prose."""
+    lead = report["false_lead"]
+    if not lead or lead["who"] != target["who"] or lead.get("job") != target.get("job"):
+        return False
+
+    def linked(refs, expected):
+        for r in refs:
+            c = report["citations"][r]
+            for original in expected:
+                if (c["document_id"] == original["document_id"]
+                        and c["exact_quote"] in original["exact_quote"].splitlines()):
+                    return True
+        return False
+
+    return (linked([lead["clue"]], reference["citations"])
+            and linked(lead["refs"], reference["supporting_citations"]))
+
+
+def grade(case, saved):
+    report = replay(case, saved)
+    key = json.loads((case / "solution.json").read_text(encoding="utf-8"))
+    targets = key["must_find"]
+    finding = report["finding"] or {}
+    checks = {"culprit": finding.get("person") == targets["culprit"],
+              "authorized": report["permission"]["authorized"] is targets["authorized"]}
+    for name, expected in targets.items():
+        if name not in ("culprit", "authorized", "key_events", "contradictions", "false_lead"):
+            actual = finding.get("facts", {}).get(name)
+            checks[name] = type(actual) is type(expected) and actual == expected
+    for event_id, action, hits in evaluate(case, report["events"]):
+        checks[f"{event_id} {action}"] = bool(hits)
+    rows, extra = evaluate_conflicts(case, report["conflicts"])
+    for ref, claim, match in rows:
+        checks[f"{ref} {claim}"] = match is not None
+    if extra:
+        checks["unmatched conflicts"] = False
+    target = targets["false_lead"]
+    reference = next(c for c in key["misleading_clues"] if c["misleading_clue_id"] == target["ref"])
+    checks[f'{target["ref"]} {target["item"]} / {target["explanation"]}'] = matches_lead(
+        report, target, reference)
+    return checks
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("case", type=Path)
+    parser.add_argument("report", type=Path)
+    args = parser.parse_args()
+    try:
+        checks = grade(args.case.resolve(), json.loads(args.report.read_text(encoding="utf-8")))
+    except (ValueError, OSError, TypeError, AttributeError, KeyError, StopIteration) as exc:
+        parser.exit(1, f"Cannot grade investigation: {exc}\n")
+    for name, passed in checks.items():
+        print("MATCH" if passed else "REVIEW", name)
+    print(f"{sum(checks.values())}/{len(checks)} checks. Review reasoning and confidence manually.")
+    return 0 if all(checks.values()) else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

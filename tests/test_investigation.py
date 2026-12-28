@@ -1,0 +1,121 @@
+"""Offline coverage for the report pipeline. Model choices here are simulated."""
+
+import json
+import re
+import shutil
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from evaluate_report import grade
+from investigate import investigate, markdown
+from tests.test_contradictions import classifier, fixture
+
+ROOT = Path(__file__).resolve().parents[1]
+CASE = ROOT / "cases/case_01"
+
+
+def model(needle):
+    classify = classifier({
+        "No, I didn't go back into Cedar.": "return_denial",
+        "I went back to my desk and left the office at about 18:05.": "departure_time",
+    })
+
+    def generate(instructions, text, schema):
+        if "choice" not in schema["properties"]:
+            return classify(instructions, text, schema)
+        choice = next((s.partition(".")[0] for s in text.splitlines() if needle in s), "unknown")
+        return json.dumps({"choice": choice})
+    return generate
+
+
+class ReportTests(unittest.TestCase):
+    def setUp(self):
+        self.timeline = json.loads((ROOT / "examples/case_01_timeline.json").read_text())
+        self.generate = model("orange strip")
+
+    def test_authorization_and_references(self):
+        result = investigate(CASE, self.timeline, self.generate)
+        self.assertTrue(all(grade(CASE, result).values()))
+        self.assertEqual(result["people"]["Nalin Vardhan"]["confidence"], "high")
+        self.assertEqual(result["false_lead"]["who"], "Rishit Mathur")
+        self.assertIs(result["permission"]["authorized"], False)
+        output = markdown(result)
+        links = re.findall(r"\(#(source-[^)]+)\)", output)
+        self.assertGreater(len(links), 10)
+        self.assertTrue(set(links) <= set(re.findall(r'<a id="([^"]+)">', output)))
+
+    def test_no_key_required_and_no_permission_by_silence(self):
+        with TemporaryDirectory() as root:
+            case = Path(root) / CASE.name
+            shutil.copytree(CASE, case, ignore=shutil.ignore_patterns("solution.json"))
+            report = investigate(case, self.timeline, self.generate)
+            self.assertIs(report["permission"]["authorized"], False)
+            # Remove the permission decision and its extracted event, keep policy.
+            doc = next((case / "evidence").glob("E01_*"))
+            lines = doc.read_text().splitlines()
+            lines[12] = "A decision has been requested."
+            doc.write_text("\n".join(lines))
+            for group in ("timeline", "undated"):
+                self.timeline[group] = [e for e in self.timeline[group]
+                                        if (e["document_id"], e["line_start"]) != ("E01", 13)]
+            result = investigate(case, self.timeline, self.generate)
+            self.assertIsNone(result["permission"]["authorized"])
+
+    def test_conflicting_account_is_not_enough(self):
+        for cue in ("black bag", "No laptop", "no matching line"):
+            result = investigate(CASE, self.timeline, model(cue))
+            self.assertTrue(result["conflicts"]["contradictions"])
+            self.assertIsNone(result["finding"])
+            self.assertFalse(grade(CASE, result)["culprit"])
+            self.assertTrue(all(p["confidence"] == "low" for p in result["people"].values()))
+
+    def test_reject_invalid_selection_and_report_edits(self):
+        def invalid(instructions, text, schema):
+            if "choice" in schema["properties"]:
+                return '{"choice":"9999"}'
+            return self.generate(instructions, text, schema)
+        with self.assertRaisesRegex(ValueError, "selection"):
+            investigate(CASE, self.timeline, invalid)
+        for change in ({"finding": None}, {"citations": {}}, {"model_responses": []}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                grade(CASE, investigate(CASE, self.timeline, self.generate) | change)
+
+    def test_package_trail_breaks_without_corresponding_camera_press_or_receipt(self):
+        case = ROOT / "cases/case_02"
+        timeline = fixture(case, "2026-12-10", [
+            ("E02", 9, "claim", "Rishit Mathur", "sealed forms", "bench"),
+            ("E03", 9, "record", "H1", "issued ticket", "H1"),
+            ("E04", 9, "claim", "Ira Sahai", "passed pouch", "H1"),
+            ("E05", 10, "claim", "Rishit Mathur", "witnessed loading", "loading bay"),
+            ("E05", 11, "claim", "Samar Bedi", "saw van leave", "office grounds"),
+            ("E07", 6, "claim", "Ira Sahai", "handed in pouch", None),
+        ])
+        generate = model("signed")
+        result = investigate(case, timeline, generate)
+        self.assertEqual(result["finding"]["person"], "Ira Sahai")
+        self.assertEqual(result["finding"]["facts"]["ticket"], "D-72")
+        for i in range(len(timeline["timeline"])):
+            events = timeline["timeline"].copy()
+            events.pop(i)
+            self.assertIsNone(investigate(case, timeline | {"timeline": events}, generate)["finding"])
+
+    def test_broadcast_needs_an_operator_and_actual_playback(self):
+        case = ROOT / "cases/case_03"
+        timeline = fixture(case, "2026-12-18", [
+            ("E02", 8, "claim", "Leena Dutt", "played take", "Canal Hall"),
+            ("E03", 9, "record", "V2", "logged ARM", "pad A"),
+            ("E05", 11, "observation", "Rishit Mathur", "pressed key", "V2"),
+            ("E03", 10, "record", "V2", "logged EDIT", "pad A"),
+            ("E04", 8, "record", "D6", "played job", "Ward 6"),
+            ("E08", 8, "claim", "Rishit Mathur", "denied pressing ARM", None),
+        ])
+        generate = model("played job")
+        result = investigate(case, timeline, generate)
+        self.assertEqual(result["finding"]["person"], "Rishit Mathur")
+        self.assertIs(result["finding"]["facts"]["edit_changed_waiting_job"], False)
+        self.assertIs(result["permission"]["authorized"], False)
+        for i in range(len(timeline["timeline"])):
+            events = timeline["timeline"].copy()
+            events.pop(i)
+            self.assertIsNone(investigate(case, timeline | {"timeline": events}, generate)["finding"])

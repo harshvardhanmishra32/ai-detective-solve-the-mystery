@@ -24,6 +24,14 @@ On 10 December 2026, the records desk at Sairon Fieldworks in Lucknow received 2
 
 Start with the [records discrepancy report](cases/case_02/evidence/E01_records_shortage.txt). Use the [eight documents](cases/case_02/evidence/) to follow each pouch from the packing bench to its destination. Keep the identity of the person who handed it over separate from the question of who chose its route. When you have a finding, compare it with the [Case 2 reference answer](cases/case_02/solution.json).
 
+## Case 3: The Ten O’Clock Reminder
+
+A Ward 6 volunteer calls the Lucknow office for bus directions. The venue in the recorded survey reminder differs from the one on the booking slip. The sound desk has two recordings, both starting with the same pair of chimes.
+
+**Which recording went out to Ward 6 at ten, who armed that job, what effect did the last pad edit have and was the broadcast authorized?**
+
+Start with the [callback book](cases/case_03/evidence/E01_callback_book.txt). Use the [nine records](cases/case_03/evidence/) to compare the jobs, their audiences and the operators' accounts. Check your reasoning against the [reference answer](cases/case_03/solution.json) last.
+
 ## Run a timeline
 
 The commands below use Python 3.14 and [Ollama](https://ollama.com/download). Use your Python executable if it has a different name. From the repository root, create a virtual environment and install the JSON Schema validator.
@@ -50,11 +58,13 @@ python timeline.py cases/case_01 > runs/case_01.json
 python evaluate.py runs/case_01.json --case cases/case_01
 ```
 
-For Case 2, use the same model and a separate output file.
+For Cases 2 and 3, use the same model and a separate output file for each.
 
 ```sh
 python timeline.py cases/case_02 > runs/case_02.json
 python evaluate.py runs/case_02.json --case cases/case_02
+python timeline.py cases/case_03 > runs/case_03.json
+python evaluate.py runs/case_03.json --case cases/case_03
 ```
 
 [llm_client.py](llm_client.py) sends a single document per request to the local Ollama server on port 11434. The request includes the event schema, temperature zero and thinking disabled. To compare a larger model, pull `qwen3:8b` and pass `--model qwen3:8b` to the timeline command. Use a separate output filename for each run.
@@ -68,7 +78,7 @@ python evaluate.py runs/case_02.json --case cases/case_02
 
 The schema restricts quotations to eligible lines in the current document. It excludes common metadata labels, greetings and interviewer prompts. This approach works best for short files with one statement per line. The model can still combine several actions in a long paragraph.
 
-Only [evaluate.py](evaluate.py) opens the answer key during a live run. It rechecks the citations and chronological order, then checks the required events against their actors, times, precision and source passages. Case 1 has six required events and Case 2 has eight. Review the action text beside each match. A correct quotation can still be misinterpreted. A missing match may also mean the model cited a different passage.
+Only [evaluate.py](evaluate.py) opens the answer key during a live run. It rechecks the citations and chronological order, then checks the required events against their actors, times, precision and source passages. The three cases have six, eight and ten required events respectively. Review the action text beside each match. A correct quotation can still be misinterpreted. A missing match may also mean the model cited a different passage.
 
 ### Case 1 verification
 
@@ -84,6 +94,14 @@ The model labelled the four camera observations in E04 as claims. It also droppe
 
 The [Case 2 tests](tests/test_case_02.py) separately check the evidence trail by matching seal numbers, tickets and handover times. These checks validate the case design. They do not run during extraction or measure the model's ability to solve the mystery.
 
+### Case 3 verification
+
+On 28 December 2026, a local `qwen3:4b` run processed all nine documents. It produced 27 dated entries and three undated statements. All 30 quotations matched their source lines and all ten required timeline events passed the evaluator. Python discarded the midnight timestamps the model proposed for the three untimed staff accounts.
+
+The listening sheet summaries omitted the venue names. The original quotes retain them. The operator card also contains standing instructions that do not appear as timed actions. Read those instructions alongside the timeline to assess the staff accounts.
+
+The [Case 3 tests](tests/test_case_03.py) check the evidence trail independently of the model. Removing the journal, camera notes or dialler receipts breaks the link between the Ward 6 playback and a named operator.
+
 ## Project status
 
-Step 3 covers extraction and timeline reconstruction. Case 2 is ready for Step 4. Automated contradiction detection, suspect assessment and the final investigation report are still pending.
+Step 3 covers extraction and timeline reconstruction. All three cases have evidence and separate grading keys. Automated contradiction detection, suspect assessment and the final investigation report are still pending.

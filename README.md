@@ -102,6 +102,40 @@ The listening sheet summaries omitted the venue names. The original quotes retai
 
 The [Case 3 tests](tests/test_case_03.py) check the evidence trail independently of the model. Removing the journal, camera notes or dialler receipts breaks the link between the Ward 6 playback and a named operator.
 
+## Search the evidence
+
+[Retrieval](retrieval.py) uses BM25 to rank source lines across the evidence folder. It works offline without Ollama. Results include the exact quote, filename, document ID and line number. A higher score means a closer text match. It says nothing about the reliability of the source.
+
+```sh
+python retrieval.py cases/case_01 "Cedar BDG-104" --limit 5
+python retrieval.py cases/case_03 "waiting job"
+```
+
+Hyphenated identifiers are whole tokens. A search for an asset ID can miss camera notes that describe the asset by colour. Try a person, location or clock reading as well.
+
+## Check witness statements
+
+Start Ollama as above. The first command uses the saved sample. For the other cases, generate the timelines first. The detector checks source lines and timestamps in the saved input and rejects timelines with extraction issues.
+
+```sh
+python contradictions.py cases/case_01 examples/case_01_timeline.json > runs/conflicts_01.json
+python contradictions.py cases/case_02 runs/case_02.json > runs/conflicts_02.json
+python contradictions.py cases/case_03 runs/case_03.json > runs/conflicts_03.json
+python evaluate_conflicts.py cases/case_01 runs/conflicts_01.json
+python evaluate_conflicts.py cases/case_02 runs/conflicts_02.json
+python evaluate_conflicts.py cases/case_03 runs/conflicts_03.json
+```
+
+[The detector](contradictions.py) selects interview, statement and account documents by their type. Use `--witness E02` to choose a document explicitly and repeat the flag for additional documents. Ollama classifies the original witness sentences under a JSON schema. Use `--model` to change the local model.
+
+[Python checks](comparisons.py) cover denied returns, departure times, relative order, destinations, denied actions and the effect of a change on a pending job. They compare extracted events and retrieve relevant instructions and clock checks from the original evidence. Each finding includes the disputed sentence, full source line, counter-evidence and a reason. A discrepancy warrants review and does not establish intent.
+
+The departure check allows ten minutes for an estimate and one minute for a stated time. These are review thresholds. Linking a person to a device requires shared location evidence, matching seconds and a clock check. The comparisons depend on English wording, identifiable speakers and consistent event labels. Missing events, ambiguous links or other kinds of disagreement may produce no finding.
+
+### Verification
+
+On 28 December 2026, a live local `qwen3:4b` classification run used the three saved timelines. It checked 29, 10 and 8 witness sentences respectively. [Separate grading](evaluate_conflicts.py) matched both required witness and event citation pairs in each case, with no extra findings. It reads the answer key after detection and exits with status 2 for missing, ambiguous or unmatched pairs. Check the meaning and completeness of each explanation separately. The offline unit tests use simulated labels.
+
 ## Project status
 
-Step 3 covers extraction and timeline reconstruction. All three cases have evidence and separate grading keys. Automated contradiction detection, suspect assessment and the final investigation report are still pending.
+All three cases have evidence and separate grading keys. Timeline extraction, evidence search and witness conflict checks are implemented. Suspect assessment, confidence scoring and the investigation report are still pending.

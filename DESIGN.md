@@ -14,10 +14,12 @@ Python sorts dated events by time with their UTC offsets, keeps estimates marked
 
 ## Finding and comparing evidence
 
-I would use BM25 to rank passages and search for exact identifiers. Searching only for `SF-LT-027` misses both the camera notes and the badge log. Searching for the room and door ID helps recover those records. I would check all eight documents for conflicting accounts.
+BM25 ranks original lines across the case. Hyphenated IDs and clock readings stay intact. Searching only for `SF-LT-027` misses the camera and badge records. Search the room or door ID too. Each hit includes its document, filename, line number and exact text.
 
 ## How the model reasons and reports
 
-The model would group claims about the same person, action and place, compare times and flag incompatible statements with both citations. For each suspect it would list supporting evidence, counterevidence and alternative explanations. Two statements from one witness count as one source.
+The detector rechecks the saved timeline and asks Ollama to classify individual witness sentences. Python tests the proposed comparison against the records, retrieving clock checks and procedures where needed. It returns possible conflicts with both citations. A reviewer must check that the passages concern the same event. Additional phrasings and conflict types can be missed.
+
+For each suspect the report would list supporting evidence, counterevidence and alternative explanations. Two statements from one witness count as one source.
 
 I would assign high confidence when independent sources agree and alternatives are weak, medium when a key link is inferred and low when evidence is sparse or disputed. The report would explain each rating, separate observations from inferences and leave unsupported questions open. The evaluator would check individual findings against the case's `must_find` list. For later cases, I would test whether a reader needs multiple documents to reach the conclusion.

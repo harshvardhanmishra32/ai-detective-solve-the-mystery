@@ -2,6 +2,16 @@
 
 AI Detective explores how an AI system could reconstruct an incident from workplace records. A reviewer should be able to trace every conclusion to an exact quotation in the original document and see where the evidence leaves room for doubt.
 
+## Sample investigation reports
+
+**Spoilers ahead.** Each report reveals the findings. To solve the cases yourself, start with the evidence below.
+
+- [Case 1 — The Last Entry at Cedar Room](examples/case_01_report.md)
+- [Case 2 — Two Green Covers](examples/case_02_report.md)
+- [Case 3 — The Ten O’Clock Reminder](examples/case_03_report.md)
+
+You can read these reports on GitHub without installing Ollama. Select a citation such as `E05:19` to jump to the original evidence in the report.
+
 ## Case 1: The Last Entry at Cedar Room
 
 On 15 December 2026, staff at Sairon Fieldworks, a fictional survey company in Lucknow, met to review field records. When the office administrator arrived to collect the company laptop that evening, the charger and meeting papers were still on the table. The laptop was missing.
@@ -163,7 +173,7 @@ python evaluate_report.py cases/case_03 runs/report_03.json
 
 [The evaluator](evaluate_report.py) first rebuilds the report with the saved timeline, recorded model responses and current evidence. It then opens the separate key to check the actor, permission, case-specific facts, key events, conflict pairs and false lead. The false-lead check compares the person, applicable job ID, clue and supporting citations. Review the meaning of the explanation and the confidence level yourself. A citation match cannot establish that an interpretation is correct.
 
-On 28 December 2026, local Qwen3 4B investigation runs on the saved timelines matched 11 of 11 checks for Case 1, 16 of 16 for Case 2 and 20 of 20 for Case 3. These are checks on the three authored cases. The offline unit tests use simulated model choices. Generated reports stay in the ignored `runs/` directory.
+On 28 December 2026, local Qwen3 4B investigation runs on the saved timelines matched 11 of 11 checks for Case 1, 16 of 16 for Case 2 and 20 of 20 for Case 3. These are checks on the three authored cases. The offline unit tests use simulated model choices. The [sample investigation reports](#sample-investigation-reports) are Markdown copies from these runs. The JSON files used for offline grading stay in the ignored `runs/` directory.
 
 ## Project status
 

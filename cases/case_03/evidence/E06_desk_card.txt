@@ -1,0 +1,12 @@
+Document ID: E06
+Document type: Operator card and opening check
+Source: Sound desk maintenance book, Sairon Fieldworks
+Date: 18 December 2026 (IST)
+
+V2 morning procedure
+ARM makes a fixed copy of the selected take for a new job. The dialler plays that copy at the scheduled time.
+EDIT changes the pad for future jobs. A waiting job keeps its copy even if the pad display changes.
+To replace a waiting job, press CANCEL and then ARM again. The replacement gets a new job number.
+Only the physical keys at V2 can issue these commands. The journal records each press immediately.
+
+09:05 Samar Bedi checked the operator card against the installed V2 revision and signed the opening sheet.

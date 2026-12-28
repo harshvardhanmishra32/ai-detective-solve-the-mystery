@@ -1,0 +1,10 @@
+Document ID: E04
+Document type: Outbound voice service, morning receipts
+Source: Dialler D6, Sairon Fieldworks
+Date: 18 December 2026 (IST)
+
+09:43:00 D6 played job J-41 to the sound desk extension only.
+09:46:13 D6 cancelled job J-42 for the Ward 6 list before any calls connected.
+10:00:00 D6 played job J-43 to the Ward 6 list with 38 connections.
+
+Ward 6 totals for this run: one completed job, one cancelled job. A connection can include voicemail.

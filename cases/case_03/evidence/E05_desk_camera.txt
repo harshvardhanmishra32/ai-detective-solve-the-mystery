@@ -1,0 +1,14 @@
+Document ID: E05
+Document type: Camera observations, sound desk
+Source: Samar Bedi, Security Officer
+Footage date: 18 December 2026 (IST)
+
+I checked the camera against the V2 clock at both ends of the recording. They agreed to the second. The camera shows the operator's face and hands but the key labels and display are too small to read.
+
+09:42:10 Ira Sahai pressed a key at V2.
+09:44:05 Leena Dutt pressed a key at V2.
+09:46:12 Ira Sahai pressed a key at V2.
+09:48:20 Rishit Mathur pressed a key at V2.
+09:52:10 Leena Dutt pressed a key at V2.
+
+These are all the presses on the continuous recording from 09:40 to 10:01. One person at a time reached the keys.

@@ -1,0 +1,1151 @@
+{
+  "case_id": "case_03",
+  "case_title": "The Ten O’Clock Reminder",
+  "incident_date": "2026-12-18",
+  "timezone": "UTC+05:30",
+  "investigation_question": "Which recording went out to Ward 6 at ten, who armed that job, what effect did the last pad edit have and was the broadcast authorized?",
+  "culprit": "Rishit Mathur",
+  "must_find": {
+    "culprit": "Rishit Mathur",
+    "authorized": false,
+    "job": "J-43",
+    "take": "R31",
+    "venue": "Canal Hall",
+    "audience": "Ward 6",
+    "edit_changed_waiting_job": false,
+    "key_events": [
+      {
+        "ref": "T02",
+        "who": "Leena Dutt",
+        "action": "identified_canal_hall_take"
+      },
+      {
+        "ref": "T06",
+        "who": "Devika Raina",
+        "action": "approved_R32_for_ward_6"
+      },
+      {
+        "ref": "T10",
+        "who": "D6",
+        "action": "played_desk_test"
+      },
+      {
+        "ref": "T17",
+        "who": "D6",
+        "action": "cancelled_first_ward_job"
+      },
+      {
+        "ref": "T19",
+        "who": "V2",
+        "action": "armed_replacement_with_R31"
+      },
+      {
+        "ref": "T20",
+        "who": "Rishit Mathur",
+        "action": "pressed_key_at_replacement_time"
+      },
+      {
+        "ref": "T21",
+        "who": "V2",
+        "action": "edited_pad_to_R32"
+      },
+      {
+        "ref": "T22",
+        "who": "Leena Dutt",
+        "action": "pressed_key_at_edit_time"
+      },
+      {
+        "ref": "T24",
+        "who": "D6",
+        "action": "played_replacement_to_ward_6"
+      },
+      {
+        "ref": "T25",
+        "who": "Devika Raina",
+        "action": "received_canal_hall_callback"
+      }
+    ],
+    "contradictions": [
+      {
+        "ref": "C01",
+        "claim": "denied_pressing_arm",
+        "conflicting_event": "T19"
+      },
+      {
+        "ref": "C02",
+        "claim": "edit_replaced_waiting_audio",
+        "conflicting_event": "T21"
+      }
+    ],
+    "false_lead": {
+      "ref": "M01",
+      "who": "Ira Sahai",
+      "item": "Canal Hall message",
+      "explanation": "desk_only_sound_check",
+      "job": "J-41"
+    }
+  },
+  "conclusion": {
+    "finding": "Rishit Mathur armed J-43. The ten o'clock call to Ward 6 used R31 (Canal Hall) without approval for that audience. The later edit changed pad A for future use only.",
+    "classification": "Inference",
+    "reasoning": "D6 identifies the job that connected. The ARM entry for that job fixes its take and the time of the key press. The synchronised camera identifies the operator. The operator card explains why the change to R32 left the queued copy intact. The book permits only R32 for Ward 6.",
+    "limitation": "The attribution depends on the clock check and operator identification. It identifies the person who armed the job. Intent, responsibility for choosing the take and the number of people who listened remain open.",
+    "citations": [
+      {
+        "document_id": "E04",
+        "source_filename": "E04_dialler_receipts.txt",
+        "exact_quote": "10:00:00 D6 played job J-43 to the Ward 6 list with 38 connections."
+      },
+      {
+        "document_id": "E03",
+        "source_filename": "E03_console_journal.txt",
+        "exact_quote": "09:48:20 V2 logged ARM on pad A with take R31 as job J-43."
+      },
+      {
+        "document_id": "E05",
+        "source_filename": "E05_desk_camera.txt",
+        "exact_quote": "I checked the camera against the V2 clock at both ends of the recording. They agreed to the second. The camera shows the operator's face and hands but the key labels and display are too small to read."
+      },
+      {
+        "document_id": "E05",
+        "source_filename": "E05_desk_camera.txt",
+        "exact_quote": "09:48:20 Rishit Mathur pressed a key at V2."
+      },
+      {
+        "document_id": "E05",
+        "source_filename": "E05_desk_camera.txt",
+        "exact_quote": "These are all the presses on the continuous recording from 09:40 to 10:01. One person at a time reached the keys."
+      },
+      {
+        "document_id": "E06",
+        "source_filename": "E06_desk_card.txt",
+        "exact_quote": "Only the physical keys at V2 can issue these commands. The journal records each press immediately."
+      },
+      {
+        "document_id": "E06",
+        "source_filename": "E06_desk_card.txt",
+        "exact_quote": "ARM makes a fixed copy of the selected take for a new job. The dialler plays that copy at the scheduled time."
+      },
+      {
+        "document_id": "E06",
+        "source_filename": "E06_desk_card.txt",
+        "exact_quote": "EDIT changes the pad for future jobs. A waiting job keeps its copy even if the pad display changes."
+      },
+      {
+        "document_id": "E03",
+        "source_filename": "E03_console_journal.txt",
+        "exact_quote": "09:52:10 V2 logged EDIT on pad A from take R31 to take R32."
+      },
+      {
+        "document_id": "E02",
+        "source_filename": "E02_listening_sheet.txt",
+        "exact_quote": "09:12 Leena Dutt played take R31 from the archive and transcribed the line \"Meet us at Canal Hall at two this afternoon.\""
+      },
+      {
+        "document_id": "E02",
+        "source_filename": "E02_listening_sheet.txt",
+        "exact_quote": "09:21 Leena Dutt locked both takes for the morning run. Replacing the audio now requires a new take number."
+      },
+      {
+        "document_id": "E07",
+        "source_filename": "E07_approval_book.txt",
+        "exact_quote": "Each approval covers one take and one audience. This book is the sole authority for today's calls."
+      },
+      {
+        "document_id": "E07",
+        "source_filename": "E07_approval_book.txt",
+        "exact_quote": "09:25 Devika Raina approved take R31 for the sound desk extension only."
+      },
+      {
+        "document_id": "E07",
+        "source_filename": "E07_approval_book.txt",
+        "exact_quote": "09:28 Devika Raina approved take R32 for the Ward 6 list."
+      },
+      {
+        "document_id": "E07",
+        "source_filename": "E07_approval_book.txt",
+        "exact_quote": "10:30 Devika Raina closed the morning release book. These were the only two approvals and neither was withdrawn."
+      }
+    ]
+  },
+  "incident_window": {
+    "arming_to_playback": {
+      "start": "2026-12-18T09:48:20+05:30",
+      "end": "2026-12-18T10:00:00+05:30",
+      "description": "From the replacement job's creation to playback.",
+      "citations": [
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:48:20 V2 logged ARM on pad A with take R31 as job J-43."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_dialler_receipts.txt",
+          "exact_quote": "10:00:00 D6 played job J-43 to the Ward 6 list with 38 connections."
+        }
+      ]
+    },
+    "discovery": {
+      "timestamp": "2026-12-18T10:08+05:30",
+      "description": "First callback recorded in the extract.",
+      "citations": [
+        {
+          "document_id": "E01",
+          "source_filename": "E01_callback_book.txt",
+          "exact_quote": "10:08 Devika Raina took a call from a Ward 6 volunteer about the ten o'clock survey reminder. The caller had heard Canal Hall and wanted to know which bus to take."
+        }
+      ]
+    }
+  },
+  "key_clues": [
+    {
+      "clue_id": "K01",
+      "finding": "The booking and callback name different venues.",
+      "relevance": "The callback raises the issue. A caller's recollection alone cannot establish the recording ID.",
+      "citations": [
+        {
+          "document_id": "E01",
+          "source_filename": "E01_callback_book.txt",
+          "exact_quote": "10:08 Devika Raina took a call from a Ward 6 volunteer about the ten o'clock survey reminder. The caller had heard Canal Hall and wanted to know which bus to take."
+        },
+        {
+          "document_id": "E01",
+          "source_filename": "E01_callback_book.txt",
+          "exact_quote": "10:14 Devika Raina checked the booking slip for this afternoon's Ward 6 survey. The meeting room is at Library Annex."
+        }
+      ]
+    },
+    {
+      "clue_id": "K02",
+      "finding": "R31 says Canal Hall and R32 says Library Annex.",
+      "relevance": "The common chimes cannot distinguish the two locked takes.",
+      "citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_listening_sheet.txt",
+          "exact_quote": "Both takes start with the same two chimes. The venue comes just before the number for the return call."
+        },
+        {
+          "document_id": "E02",
+          "source_filename": "E02_listening_sheet.txt",
+          "exact_quote": "09:12 Leena Dutt played take R31 from the archive and transcribed the line \"Meet us at Canal Hall at two this afternoon.\""
+        },
+        {
+          "document_id": "E02",
+          "source_filename": "E02_listening_sheet.txt",
+          "exact_quote": "09:19 Leena Dutt played take R32 from the archive and transcribed the line \"Meet us at Library Annex at two this afternoon.\""
+        },
+        {
+          "document_id": "E02",
+          "source_filename": "E02_listening_sheet.txt",
+          "exact_quote": "09:21 Leena Dutt locked both takes for the morning run. Replacing the audio now requires a new take number."
+        }
+      ]
+    },
+    {
+      "clue_id": "K03",
+      "finding": "J-42 was cancelled before a connection. J-43 was the completed Ward 6 job.",
+      "relevance": "Follow the receipt back to a job number. The first booking would have used R32.",
+      "citations": [
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:44:05 V2 logged ARM on pad A with take R32 as job J-42."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:46:12 V2 logged CANCEL for job J-42."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_dialler_receipts.txt",
+          "exact_quote": "09:46:13 D6 cancelled job J-42 for the Ward 6 list before any calls connected."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_dialler_receipts.txt",
+          "exact_quote": "10:00:00 D6 played job J-43 to the Ward 6 list with 38 connections."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_dialler_receipts.txt",
+          "exact_quote": "Ward 6 totals for this run: one completed job, one cancelled job. A connection can include voicemail."
+        }
+      ]
+    },
+    {
+      "clue_id": "K04",
+      "finding": "The desk recorded ARM for J-43 with R31 at the instant of Rishit's key press.",
+      "relevance": "A press alone tells us nothing about the command. The journal alone gives no operator name.",
+      "citations": [
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:48:20 V2 logged ARM on pad A with take R31 as job J-43."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "I checked the camera against the V2 clock at both ends of the recording. They agreed to the second. The camera shows the operator's face and hands but the key labels and display are too small to read."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "09:48:20 Rishit Mathur pressed a key at V2."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "These are all the presses on the continuous recording from 09:40 to 10:01. One person at a time reached the keys."
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_desk_card.txt",
+          "exact_quote": "Only the physical keys at V2 can issue these commands. The journal records each press immediately."
+        }
+      ]
+    },
+    {
+      "clue_id": "K05",
+      "finding": "Leena's later press changed pad A to R32.",
+      "relevance": "Her description of the display fits the journal. The desk instructions explain why this cannot change an existing job.",
+      "citations": [
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:52:10 V2 logged EDIT on pad A from take R31 to take R32."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "I checked the camera against the V2 clock at both ends of the recording. They agreed to the second. The camera shows the operator's face and hands but the key labels and display are too small to read."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "09:52:10 Leena Dutt pressed a key at V2."
+        },
+        {
+          "document_id": "E09",
+          "source_filename": "E09_sound_chat.txt",
+          "exact_quote": "09:53 Leena Dutt: Pad A shows Library Annex now. I'll take the listening sheet upstairs."
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_desk_card.txt",
+          "exact_quote": "EDIT changes the pad for future jobs. A waiting job keeps its copy even if the pad display changes."
+        }
+      ]
+    },
+    {
+      "clue_id": "K06",
+      "finding": "The queued copy survived until playback.",
+      "relevance": "Replacing it would have required cancellation and a new job number. The receipt still names J-43.",
+      "citations": [
+        {
+          "document_id": "E06",
+          "source_filename": "E06_desk_card.txt",
+          "exact_quote": "ARM makes a fixed copy of the selected take for a new job. The dialler plays that copy at the scheduled time."
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_desk_card.txt",
+          "exact_quote": "EDIT changes the pad for future jobs. A waiting job keeps its copy even if the pad display changes."
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_desk_card.txt",
+          "exact_quote": "To replace a waiting job, press CANCEL and then ARM again. The replacement gets a new job number."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:48:20 V2 logged ARM on pad A with take R31 as job J-43."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:52:10 V2 logged EDIT on pad A from take R31 to take R32."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "End of journal. No further key presses before the desk closed at noon."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_dialler_receipts.txt",
+          "exact_quote": "10:00:00 D6 played job J-43 to the Ward 6 list with 38 connections."
+        }
+      ]
+    },
+    {
+      "clue_id": "K07",
+      "finding": "The book approves different audiences for the two recordings.",
+      "relevance": "The R31 permission is limited to the desk. The morning book contains no approval for R31 to Ward 6.",
+      "citations": [
+        {
+          "document_id": "E07",
+          "source_filename": "E07_approval_book.txt",
+          "exact_quote": "Each approval covers one take and one audience. This book is the sole authority for today's calls."
+        },
+        {
+          "document_id": "E07",
+          "source_filename": "E07_approval_book.txt",
+          "exact_quote": "09:25 Devika Raina approved take R31 for the sound desk extension only."
+        },
+        {
+          "document_id": "E07",
+          "source_filename": "E07_approval_book.txt",
+          "exact_quote": "09:28 Devika Raina approved take R32 for the Ward 6 list."
+        },
+        {
+          "document_id": "E07",
+          "source_filename": "E07_approval_book.txt",
+          "exact_quote": "10:30 Devika Raina closed the morning release book. These were the only two approvals and neither was withdrawn."
+        }
+      ]
+    }
+  ],
+  "true_timeline": [
+    {
+      "event_id": "T01",
+      "timestamp": "2026-12-18T09:05+05:30",
+      "people": [
+        "Samar Bedi"
+      ],
+      "description": "Samar matched the operator card to the desk revision.",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E06",
+          "source_filename": "E06_desk_card.txt",
+          "exact_quote": "09:05 Samar Bedi checked the operator card against the installed V2 revision and signed the opening sheet."
+        }
+      ]
+    },
+    {
+      "event_id": "T02",
+      "timestamp": "2026-12-18T09:12+05:30",
+      "people": [
+        "Leena Dutt"
+      ],
+      "description": "Leena recorded Canal Hall as the venue in R31.",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_listening_sheet.txt",
+          "exact_quote": "09:12 Leena Dutt played take R31 from the archive and transcribed the line \"Meet us at Canal Hall at two this afternoon.\""
+        }
+      ]
+    },
+    {
+      "event_id": "T03",
+      "timestamp": "2026-12-18T09:19+05:30",
+      "people": [
+        "Leena Dutt"
+      ],
+      "description": "Leena recorded Library Annex as the venue in R32.",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_listening_sheet.txt",
+          "exact_quote": "09:19 Leena Dutt played take R32 from the archive and transcribed the line \"Meet us at Library Annex at two this afternoon.\""
+        }
+      ]
+    },
+    {
+      "event_id": "T04",
+      "timestamp": "2026-12-18T09:21+05:30",
+      "people": [
+        "Leena Dutt"
+      ],
+      "description": "Leena locked both numbered recordings.",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_listening_sheet.txt",
+          "exact_quote": "09:21 Leena Dutt locked both takes for the morning run. Replacing the audio now requires a new take number."
+        }
+      ]
+    },
+    {
+      "event_id": "T05",
+      "timestamp": "2026-12-18T09:25+05:30",
+      "people": [
+        "Devika Raina"
+      ],
+      "description": "Devika approved R31 for the desk extension only.",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E07",
+          "source_filename": "E07_approval_book.txt",
+          "exact_quote": "09:25 Devika Raina approved take R31 for the sound desk extension only."
+        }
+      ]
+    },
+    {
+      "event_id": "T06",
+      "timestamp": "2026-12-18T09:28+05:30",
+      "people": [
+        "Devika Raina"
+      ],
+      "description": "Devika approved R32 for Ward 6.",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E07",
+          "source_filename": "E07_approval_book.txt",
+          "exact_quote": "09:28 Devika Raina approved take R32 for the Ward 6 list."
+        }
+      ]
+    },
+    {
+      "event_id": "T07",
+      "timestamp": "2026-12-18T09:40+05:30",
+      "people": [
+        "Leena Dutt"
+      ],
+      "description": "Leena requested a desk phone volume check.",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E09",
+          "source_filename": "E09_sound_chat.txt",
+          "exact_quote": "09:40 Leena Dutt: Ira, can you check the volume on the desk phone? The second chime was clipping yesterday."
+        }
+      ]
+    },
+    {
+      "event_id": "T08",
+      "timestamp": "2026-12-18T09:42:10+05:30",
+      "people": [],
+      "description": "V2 armed J-41 with R31 on pad B.",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:42:10 V2 logged ARM on pad B with take R31 as job J-41."
+        }
+      ]
+    },
+    {
+      "event_id": "T09",
+      "timestamp": "2026-12-18T09:42:10+05:30",
+      "people": [
+        "Ira Sahai"
+      ],
+      "description": "Ira pressed a key at V2.",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "09:42:10 Ira Sahai pressed a key at V2."
+        }
+      ]
+    },
+    {
+      "event_id": "T10",
+      "timestamp": "2026-12-18T09:43:00+05:30",
+      "people": [],
+      "description": "D6 played J-41 on the desk extension only.",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E04",
+          "source_filename": "E04_dialler_receipts.txt",
+          "exact_quote": "09:43:00 D6 played job J-41 to the sound desk extension only."
+        }
+      ]
+    },
+    {
+      "event_id": "T11",
+      "timestamp": "2026-12-18T09:43+05:30",
+      "people": [
+        "Ira Sahai"
+      ],
+      "description": "Ira reported sending the Canal Hall recording and hearing both chimes.",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E09",
+          "source_filename": "E09_sound_chat.txt",
+          "exact_quote": "09:43 Ira Sahai: I sent the Canal Hall one. Both chimes came through this time."
+        }
+      ]
+    },
+    {
+      "event_id": "T12",
+      "timestamp": "2026-12-18T09:44:05+05:30",
+      "people": [],
+      "description": "V2 armed J-42 with R32 on pad A.",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:44:05 V2 logged ARM on pad A with take R32 as job J-42."
+        }
+      ]
+    },
+    {
+      "event_id": "T13",
+      "timestamp": "2026-12-18T09:44:05+05:30",
+      "people": [
+        "Leena Dutt"
+      ],
+      "description": "Leena pressed a key at V2.",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "09:44:05 Leena Dutt pressed a key at V2."
+        }
+      ]
+    },
+    {
+      "event_id": "T14",
+      "timestamp": "2026-12-18T09:45+05:30",
+      "people": [
+        "Leena Dutt"
+      ],
+      "description": "Leena asked for the phone volume to stay as set.",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E09",
+          "source_filename": "E09_sound_chat.txt",
+          "exact_quote": "09:45 Leena Dutt: Thanks. Keep the handset at that volume for the afternoon round."
+        }
+      ]
+    },
+    {
+      "event_id": "T15",
+      "timestamp": "2026-12-18T09:46:12+05:30",
+      "people": [],
+      "description": "V2 recorded a request to cancel J-42.",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:46:12 V2 logged CANCEL for job J-42."
+        }
+      ]
+    },
+    {
+      "event_id": "T16",
+      "timestamp": "2026-12-18T09:46:12+05:30",
+      "people": [
+        "Ira Sahai"
+      ],
+      "description": "Ira pressed a key at V2.",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "09:46:12 Ira Sahai pressed a key at V2."
+        }
+      ]
+    },
+    {
+      "event_id": "T17",
+      "timestamp": "2026-12-18T09:46:13+05:30",
+      "people": [],
+      "description": "D6 cancelled J-42 before it connected to anyone on the Ward 6 list.",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E04",
+          "source_filename": "E04_dialler_receipts.txt",
+          "exact_quote": "09:46:13 D6 cancelled job J-42 for the Ward 6 list before any calls connected."
+        }
+      ]
+    },
+    {
+      "event_id": "T18",
+      "timestamp": "2026-12-18T09:47+05:30",
+      "people": [
+        "Ira Sahai"
+      ],
+      "description": "Ira said the desk was free and the booking needed to be set up again.",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E09",
+          "source_filename": "E09_sound_chat.txt",
+          "exact_quote": "09:47 Ira Sahai: I've left the desk free. The booking needs putting back on for ten."
+        }
+      ]
+    },
+    {
+      "event_id": "T19",
+      "timestamp": "2026-12-18T09:48:20+05:30",
+      "people": [],
+      "description": "V2 armed J-43 with R31 on pad A.",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:48:20 V2 logged ARM on pad A with take R31 as job J-43."
+        }
+      ]
+    },
+    {
+      "event_id": "T20",
+      "timestamp": "2026-12-18T09:48:20+05:30",
+      "people": [
+        "Rishit Mathur"
+      ],
+      "description": "Rishit pressed a key at V2.",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "09:48:20 Rishit Mathur pressed a key at V2."
+        }
+      ]
+    },
+    {
+      "event_id": "T21",
+      "timestamp": "2026-12-18T09:52:10+05:30",
+      "people": [],
+      "description": "V2 recorded an edit of pad A from R31 to R32.",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:52:10 V2 logged EDIT on pad A from take R31 to take R32."
+        }
+      ]
+    },
+    {
+      "event_id": "T22",
+      "timestamp": "2026-12-18T09:52:10+05:30",
+      "people": [
+        "Leena Dutt"
+      ],
+      "description": "Leena pressed a key at V2.",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "09:52:10 Leena Dutt pressed a key at V2."
+        }
+      ]
+    },
+    {
+      "event_id": "T23",
+      "timestamp": "2026-12-18T09:53+05:30",
+      "people": [
+        "Leena Dutt"
+      ],
+      "description": "Leena reported seeing Library Annex on pad A.",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E09",
+          "source_filename": "E09_sound_chat.txt",
+          "exact_quote": "09:53 Leena Dutt: Pad A shows Library Annex now. I'll take the listening sheet upstairs."
+        }
+      ]
+    },
+    {
+      "event_id": "T24",
+      "timestamp": "2026-12-18T10:00:00+05:30",
+      "people": [],
+      "description": "D6 played J-43 to Ward 6 and recorded 38 connections.",
+      "classification": "Direct observation",
+      "citations": [
+        {
+          "document_id": "E04",
+          "source_filename": "E04_dialler_receipts.txt",
+          "exact_quote": "10:00:00 D6 played job J-43 to the Ward 6 list with 38 connections."
+        }
+      ]
+    },
+    {
+      "event_id": "T25",
+      "timestamp": "2026-12-18T10:08+05:30",
+      "people": [
+        "Devika Raina"
+      ],
+      "description": "Devika received a callback reporting Canal Hall in the reminder.",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E01",
+          "source_filename": "E01_callback_book.txt",
+          "exact_quote": "10:08 Devika Raina took a call from a Ward 6 volunteer about the ten o'clock survey reminder. The caller had heard Canal Hall and wanted to know which bus to take."
+        }
+      ]
+    },
+    {
+      "event_id": "T26",
+      "timestamp": "2026-12-18T10:14+05:30",
+      "people": [
+        "Devika Raina"
+      ],
+      "description": "Devika checked the Ward 6 booking for Library Annex.",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E01",
+          "source_filename": "E01_callback_book.txt",
+          "exact_quote": "10:14 Devika Raina checked the booking slip for this afternoon's Ward 6 survey. The meeting room is at Library Annex."
+        }
+      ]
+    },
+    {
+      "event_id": "T27",
+      "timestamp": "2026-12-18T10:30+05:30",
+      "people": [
+        "Devika Raina"
+      ],
+      "description": "Devika closed the book with the two existing approvals.",
+      "classification": "Reported statement",
+      "citations": [
+        {
+          "document_id": "E07",
+          "source_filename": "E07_approval_book.txt",
+          "exact_quote": "10:30 Devika Raina closed the morning release book. These were the only two approvals and neither was withdrawn."
+        }
+      ]
+    }
+  ],
+  "contradictions": [
+    {
+      "contradiction_id": "C01",
+      "original_claim": "Rishit denied pressing ARM that morning.",
+      "original_citations": [
+        {
+          "document_id": "E08",
+          "source_filename": "E08_staff_accounts.txt",
+          "exact_quote": "Rishit Mathur: I took over after Ira. I remember touching the desk once. I didn't press ARM at any point this morning."
+        }
+      ],
+      "conflicting_evidence": "The camera shows Rishit at the keys at 09:48:20. V2 recorded ARM for J-43 in that second.",
+      "conflicting_citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "I checked the camera against the V2 clock at both ends of the recording. They agreed to the second. The camera shows the operator's face and hands but the key labels and display are too small to read."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "09:48:20 Rishit Mathur pressed a key at V2."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "These are all the presses on the continuous recording from 09:40 to 10:01. One person at a time reached the keys."
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_desk_card.txt",
+          "exact_quote": "Only the physical keys at V2 can issue these commands. The journal records each press immediately."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:48:20 V2 logged ARM on pad A with take R31 as job J-43."
+        }
+      ],
+      "explanation": "The timing links the person and the command. His recollection of touching the desk once fits the footage, but his denial of ARM conflicts with the records."
+    },
+    {
+      "contradiction_id": "C02",
+      "original_claim": "Leena said her edit also replaced the audio in the waiting job.",
+      "original_citations": [
+        {
+          "document_id": "E08",
+          "source_filename": "E08_staff_accounts.txt",
+          "exact_quote": "Leena Dutt: I changed pad A to R32 before ten. I could see Library Annex on the display. That edit replaced the audio in the waiting job too."
+        }
+      ],
+      "conflicting_evidence": "V2 logged an EDIT after J-43 was armed. The installed procedure preserves a waiting copy across edits. D6 played the same job number.",
+      "conflicting_citations": [
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:48:20 V2 logged ARM on pad A with take R31 as job J-43."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:52:10 V2 logged EDIT on pad A from take R31 to take R32."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "End of journal. No further key presses before the desk closed at noon."
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_desk_card.txt",
+          "exact_quote": "ARM makes a fixed copy of the selected take for a new job. The dialler plays that copy at the scheduled time."
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_desk_card.txt",
+          "exact_quote": "EDIT changes the pad for future jobs. A waiting job keeps its copy even if the pad display changes."
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_desk_card.txt",
+          "exact_quote": "To replace a waiting job, press CANCEL and then ARM again. The replacement gets a new job number."
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_desk_card.txt",
+          "exact_quote": "09:05 Samar Bedi checked the operator card against the installed V2 revision and signed the opening sheet."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_dialler_receipts.txt",
+          "exact_quote": "10:00:00 D6 played job J-43 to the Ward 6 list with 38 connections."
+        }
+      ],
+      "explanation": "The edit itself is supported. The claim about its effect conflicts with the procedure and the unchanged job number. This could be a misunderstanding."
+    }
+  ],
+  "alternative_suspects": [
+    {
+      "name": "Ira Sahai",
+      "reason_for_consideration": "She said she sent the Canal Hall recording and later cancelled a booking.",
+      "supporting_citations": [
+        {
+          "document_id": "E09",
+          "source_filename": "E09_sound_chat.txt",
+          "exact_quote": "09:43 Ira Sahai: I sent the Canal Hall one. Both chimes came through this time."
+        },
+        {
+          "document_id": "E08",
+          "source_filename": "E08_staff_accounts.txt",
+          "exact_quote": "Ira Sahai: I did a sound check and went back to the desk when I spotted the wrong start time on a booking. I cancelled that booking so we could set it up again."
+        }
+      ],
+      "counter_evidence": "Her presses align with the desk test and the cancellation of J-42. The replacement press belongs to Rishit.",
+      "counter_citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "I checked the camera against the V2 clock at both ends of the recording. They agreed to the second. The camera shows the operator's face and hands but the key labels and display are too small to read."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "09:42:10 Ira Sahai pressed a key at V2."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:42:10 V2 logged ARM on pad B with take R31 as job J-41."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_dialler_receipts.txt",
+          "exact_quote": "09:43:00 D6 played job J-41 to the sound desk extension only."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "09:46:12 Ira Sahai pressed a key at V2."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:46:12 V2 logged CANCEL for job J-42."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_dialler_receipts.txt",
+          "exact_quote": "09:46:13 D6 cancelled job J-42 for the Ward 6 list before any calls connected."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "09:48:20 Rishit Mathur pressed a key at V2."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:48:20 V2 logged ARM on pad A with take R31 as job J-43."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_dialler_receipts.txt",
+          "exact_quote": "10:00:00 D6 played job J-43 to the Ward 6 list with 38 connections."
+        }
+      ],
+      "assessment": "Cancelling the earlier booking helps explain the sequence. Her reason for cancelling is unverified."
+    },
+    {
+      "name": "Leena Dutt",
+      "reason_for_consideration": "She handled both takes and made the last visible change before playback.",
+      "supporting_citations": [
+        {
+          "document_id": "E02",
+          "source_filename": "E02_listening_sheet.txt",
+          "exact_quote": "09:12 Leena Dutt played take R31 from the archive and transcribed the line \"Meet us at Canal Hall at two this afternoon.\""
+        },
+        {
+          "document_id": "E02",
+          "source_filename": "E02_listening_sheet.txt",
+          "exact_quote": "09:19 Leena Dutt played take R32 from the archive and transcribed the line \"Meet us at Library Annex at two this afternoon.\""
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "09:52:10 Leena Dutt pressed a key at V2."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:52:10 V2 logged EDIT on pad A from take R31 to take R32."
+        },
+        {
+          "document_id": "E09",
+          "source_filename": "E09_sound_chat.txt",
+          "exact_quote": "09:53 Leena Dutt: Pad A shows Library Annex now. I'll take the listening sheet upstairs."
+        }
+      ],
+      "counter_evidence": "Her earlier press armed J-42, which D6 cancelled. Her later edit could only affect future jobs. Rishit's press aligns with the job D6 played.",
+      "counter_citations": [
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "I checked the camera against the V2 clock at both ends of the recording. They agreed to the second. The camera shows the operator's face and hands but the key labels and display are too small to read."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "09:44:05 Leena Dutt pressed a key at V2."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:44:05 V2 logged ARM on pad A with take R32 as job J-42."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_dialler_receipts.txt",
+          "exact_quote": "09:46:13 D6 cancelled job J-42 for the Ward 6 list before any calls connected."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "09:48:20 Rishit Mathur pressed a key at V2."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:48:20 V2 logged ARM on pad A with take R31 as job J-43."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "09:52:10 Leena Dutt pressed a key at V2."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:52:10 V2 logged EDIT on pad A from take R31 to take R32."
+        },
+        {
+          "document_id": "E06",
+          "source_filename": "E06_desk_card.txt",
+          "exact_quote": "EDIT changes the pad for future jobs. A waiting job keeps its copy even if the pad display changes."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_dialler_receipts.txt",
+          "exact_quote": "10:00:00 D6 played job J-43 to the Ward 6 list with 38 connections."
+        }
+      ],
+      "assessment": "The display she described is compatible with a different recording having gone out."
+    }
+  ],
+  "misleading_clues": [
+    {
+      "misleading_clue_id": "M01",
+      "observation": "Ira wrote that she sent the Canal Hall recording.",
+      "citations": [
+        {
+          "document_id": "E09",
+          "source_filename": "E09_sound_chat.txt",
+          "exact_quote": "09:43 Ira Sahai: I sent the Canal Hall one. Both chimes came through this time."
+        }
+      ],
+      "explanation": "Leena had requested a volume check. Ira's first press aligns with J-41 using the same recording, played only to the desk extension. The chat time is precise to the minute, so it cannot order the message and playback within that minute.",
+      "supporting_citations": [
+        {
+          "document_id": "E09",
+          "source_filename": "E09_sound_chat.txt",
+          "exact_quote": "09:40 Leena Dutt: Ira, can you check the volume on the desk phone? The second chime was clipping yesterday."
+        },
+        {
+          "document_id": "E09",
+          "source_filename": "E09_sound_chat.txt",
+          "exact_quote": "09:45 Leena Dutt: Thanks. Keep the handset at that volume for the afternoon round."
+        },
+        {
+          "document_id": "E02",
+          "source_filename": "E02_listening_sheet.txt",
+          "exact_quote": "09:12 Leena Dutt played take R31 from the archive and transcribed the line \"Meet us at Canal Hall at two this afternoon.\""
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "I checked the camera against the V2 clock at both ends of the recording. They agreed to the second. The camera shows the operator's face and hands but the key labels and display are too small to read."
+        },
+        {
+          "document_id": "E05",
+          "source_filename": "E05_desk_camera.txt",
+          "exact_quote": "09:42:10 Ira Sahai pressed a key at V2."
+        },
+        {
+          "document_id": "E03",
+          "source_filename": "E03_console_journal.txt",
+          "exact_quote": "09:42:10 V2 logged ARM on pad B with take R31 as job J-41."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_dialler_receipts.txt",
+          "exact_quote": "09:43:00 D6 played job J-41 to the sound desk extension only."
+        },
+        {
+          "document_id": "E04",
+          "source_filename": "E04_dialler_receipts.txt",
+          "exact_quote": "10:00:00 D6 played job J-43 to the Ward 6 list with 38 connections."
+        },
+        {
+          "document_id": "E08",
+          "source_filename": "E08_staff_accounts.txt",
+          "exact_quote": "Ira Sahai: I did a sound check and went back to the desk when I spotted the wrong start time on a booking. I cancelled that booking so we could set it up again."
+        }
+      ]
+    }
+  ],
+  "unknowns": [
+    "Who chose the take before the replacement was armed and why.",
+    "Whether the cancelled job really had the wrong scheduled time.",
+    "How many people heard the venue or travelled to the wrong place.",
+    "Whether either conflicting account was deliberately misleading."
+  ]
+}

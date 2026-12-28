@@ -2,7 +2,7 @@
 
 ## What reaches the model
 
-Python reads UTF-8 text files in the case's `evidence/` folder. It checks each document ID against its filename and keeps the original text for citation checks. The question comes separately. Only the evaluator loads `solution.json`, after the investigation. The model never receives the answer key or grading criteria.
+Python reads UTF-8 text files in the case's `evidence/` folder. It checks each document ID against its filename and keeps the original text for citation checks. A public `question.json` supplies the question and investigation type. Only evaluators load `solution.json` after the investigation. The model never receives the answer key or grading criteria.
 
 ## From documents to a timeline
 
@@ -20,6 +20,6 @@ BM25 ranks original lines across the case. Hyphenated IDs and clock readings sta
 
 The detector rechecks the saved timeline and asks Ollama to classify individual witness sentences. Python tests the proposed comparison against the records, retrieving clock checks and procedures where needed. It returns possible conflicts with both citations. A reviewer must check that the passages concern the same event. Additional phrasings and conflict types can be missed.
 
-For each suspect the report would list supporting evidence, counterevidence and alternative explanations. Two statements from one witness count as one source.
+Python tracks interviewees, their accounts and their recorded actions. Ollama selects a candidate source line or abstains. Python checks the item's description, follows package identifiers or traces a queued job to its playback. A device record needs a timed link to an identified person. A separate check examines the scope of permission.
 
-I would assign high confidence when independent sources agree and alternatives are weak, medium when a key link is inferred and low when evidence is sparse or disputed. The report would explain each rating, separate observations from inferences and leave unsupported questions open. The evaluator would check individual findings against the case's `must_find` list. For later cases, I would test whether a reader needs multiple documents to reach the conclusion.
+The report cites evidence for and against each candidate. Confidence is high for corroborated direct observation, medium for indirect attribution and low for weak links. Repeated source names count once. Source labels only approximate independence. The evaluator replays the model's saved choices and compares individual findings with `must_find`. Human review remains necessary for meaning and confidence.

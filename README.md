@@ -136,6 +136,35 @@ The departure check allows ten minutes for an estimate and one minute for a stat
 
 On 28 December 2026, a live local `qwen3:4b` classification run used the three saved timelines. It checked 29, 10 and 8 witness sentences respectively. [Separate grading](evaluate_conflicts.py) matched both required witness and event citation pairs in each case, with no extra findings. It reads the answer key after detection and exits with status 2 for missing, ambiguous or unmatched pairs. Check the meaning and completeness of each explanation separately. The offline unit tests use simulated labels.
 
+## Run a Step 4 investigation
+
+Each case has a public `question.json` next to its evidence. Read the question before opening the generated report, which contains spoilers. Start local Ollama and prepare the timelines as above. The first command below uses the committed Case 1 sample.
+
+```sh
+mkdir -p runs
+python investigate.py cases/case_01 examples/case_01_timeline.json --markdown runs/report_01.md > runs/report_01.json
+python investigate.py cases/case_02 runs/case_02.json --markdown runs/report_02.md > runs/report_02.json
+python investigate.py cases/case_03 runs/case_03.json --markdown runs/report_03.md > runs/report_03.json
+```
+
+Open the Markdown report to review the finding, authorization, people considered, contradictory accounts, alternative explanation and dated timeline. Each source link points to the original line in the evidence appendix. An unresolved attribution or permission decision produces a report and exit code 2. Input and model failures exit with code 1.
+
+The [investigator](investigate.py) runs the witness checks again and asks the model to select a relevant line from a short list or abstain. [Evidence checks](evidence_trail.py) follow the selected line across documents. The three supported questions concern a removal, a handover and a scheduled playback. A new kind of question may need a new comparison. The current checks assume English evidence, identifiable interviewees and consistent identifiers and clocks.
+
+[Suspect tracking](suspects.py) considers the interviewees. A disputed statement alone cannot identify the responsible person. High confidence requires direct observation with corroboration. Medium means an indirect link such as matching a person's action to a timed device record. Low means the action lacks a unique link or independent support. These are review judgments about the action, not probabilities or findings about intent.
+
+### Grade a report offline
+
+```sh
+python evaluate_report.py cases/case_01 runs/report_01.json
+python evaluate_report.py cases/case_02 runs/report_02.json
+python evaluate_report.py cases/case_03 runs/report_03.json
+```
+
+[The evaluator](evaluate_report.py) first rebuilds the report with the saved timeline, recorded model responses and current evidence. It then opens the separate key to check the actor, permission, case-specific facts, key events, conflict pairs and false lead. The false-lead check compares the person, applicable job ID, clue and supporting citations. Review the meaning of the explanation and the confidence level yourself. A citation match cannot establish that an interpretation is correct.
+
+On 28 December 2026, local Qwen3 4B investigation runs on the saved timelines matched 11 of 11 checks for Case 1, 16 of 16 for Case 2 and 20 of 20 for Case 3. These are checks on the three authored cases. The offline unit tests use simulated model choices. Generated reports stay in the ignored `runs/` directory.
+
 ## Project status
 
-All three cases have evidence and separate grading keys. Timeline extraction, evidence search and witness conflict checks are implemented. Suspect assessment, confidence scoring and the investigation report are still pending.
+Step 4 is ready for review. All three cases support extraction, search, contradiction checks, suspect assessment, investigation reports and offline grading. Step 5 covers follow-up questions, new evidence, final testing, documentation and the demo.

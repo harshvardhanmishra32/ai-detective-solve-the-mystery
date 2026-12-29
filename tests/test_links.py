@@ -71,3 +71,20 @@ class EvidenceLinkTests(unittest.TestCase):
         self.assertEqual(result["labels"]["finding"], "Unknown")
         self.assertIn("**Unknown** · Insufficient evidence", markdown(result))
         self.assertIn("**Unknown** · Authorization unresolved", markdown(result))
+
+    def test_policy_cannot_supply_the_observed_relay(self):
+        source = self.case / "evidence/Y.txt"
+        source.write_text(source.read_text() + "Approved relay RT-12 for scheduled testing.\n")
+        (self.case / "question.json").write_text(json.dumps({
+            "question": "Who turned the dial?", "details": {"relay": "Relay identifier"}}))
+        answers = [
+            dict(actor_line="Jo Vale [X:2]", decisive_quote="Jo Vale turned the dial."),
+            dict(basis=["Y:2"], permission=dict(authorized=None, ref=None),
+                 relay=dict(value="RT-12", ref="Y:3")),
+        ]
+        model = Mock(side_effect=map(json.dumps, answers))
+        with self.assertRaisesRegex(ValueError, "relay.ref"):
+            investigate(self.case, self.timeline, model)
+        fields = model.call_args.args[2]["properties"]
+        self.assertIn("Y:3", fields["permission"]["properties"]["ref"]["enum"])
+        self.assertNotIn("Y:3", fields["basis"]["items"]["enum"])

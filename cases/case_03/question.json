@@ -1,4 +1,10 @@
 {
   "question": "Which recording went out to Ward 6 at ten, who armed that job, what effect did the last pad edit have and was the broadcast authorized?",
-  "trace": "playback"
+  "details": {
+    "job": "Completed job ID for the requested audience",
+    "take": "Recording ID played",
+    "venue": "Venue announced in that recording",
+    "audience": "Audience name",
+    "edit_changed_waiting_job": "Did the edit change the pending job? Use a boolean."
+  }
 }

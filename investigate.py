@@ -5,10 +5,10 @@ import json
 import re
 from pathlib import Path
 
-from contradictions import detect
-from evidence_trail import Trail
+from contradictions import detect, witness_ids
+from evidence_trail import investigate_evidence
 from extraction import load_evidence
-from findings import alternative, assess, permission
+from findings import assess
 from llm_client import Ollama
 from retrieval import EvidenceIndex
 from suspects import ref, track_people
@@ -33,16 +33,21 @@ def investigate(case, timeline, generate):
         answers.append(json.loads(raw))
         return raw
 
-    conflicts = detect(case, timeline, record)
+    finding, authorization, lead, rejections = investigate_evidence(case, timeline, brief, record)
     index = EvidenceIndex(case)
+    # Witness comparisons are supplemental. Never require an interview to
+    # identify an actor or let a disputed claim decide who did it.
+    witnesses = witness_ids(case)
+    if any(e["kind"] == "claim" and e["document_id"] in witnesses
+           for e in timeline["timeline"] + timeline["undated"]):
+        conflicts = detect(case, timeline, record)
+    else:
+        conflicts = dict(case_id=case.name, witness_documents=[], statements_checked=0, contradictions=[])
     people = track_people(timeline, conflicts)
-    trail = Trail(index, timeline, conflicts, people, record)
-    methods = {"removal": trail.removal, "handover": trail.handover, "playback": trail.playback}
-    if brief["trace"] not in methods:
-        raise ValueError("Unsupported investigation question")
-    finding = methods[brief["trace"]](brief["question"])
-    authorization = permission(trail, finding, brief["question"])
-    lead = alternative(trail, finding)
+    if finding:
+        people.setdefault(finding["person"], dict(accounts=[], actions=[finding["action"]], conflicts=[]))
+    if lead:
+        people.setdefault(lead["who"], dict(accounts=[], actions=[lead["clue"]], conflicts=[]))
     sources = source_names(case)
     assess(people, finding, lead, index, sources)
     refs = {ref(e) for e in timeline["timeline"] + timeline["undated"]}
@@ -56,7 +61,7 @@ def investigate(case, timeline, generate):
     return {
         "case_id": case.name, "question": brief["question"], "finding": finding,
         "permission": authorization, "people": people, "false_lead": lead,
-        "conflicts": conflicts, "events": timeline, "model_responses": answers,
+        "rejections": rejections, "conflicts": conflicts, "events": timeline, "model_responses": answers,
         "citations": {r: p.citation() for r, p in index.passages.items() if r in refs},
     }
 

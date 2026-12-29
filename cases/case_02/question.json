@@ -1,4 +1,8 @@
 {
   "question": "Who handed the pouch containing the original signed G-18 consent forms to the clerk at H1, where did it go and was that route authorized?",
-  "trace": "handover"
+  "details": {
+    "seal": "Seal number of the requested contents",
+    "ticket": "Receipt ID for that seal",
+    "destination": "Vehicle or site that received it"
+  }
 }

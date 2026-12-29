@@ -22,10 +22,34 @@ def model(needle):
     })
 
     def generate(instructions, text, schema):
-        if "choice" not in schema["properties"]:
-            return classify(instructions, text, schema)
-        choice = next((s.partition(".")[0] for s in text.splitlines() if needle in s), "unknown")
-        return json.dumps({"choice": choice})
+        fields = schema["properties"]
+        if "actor_line" in fields:
+            for key in fields["actor_line"]["enum"]:
+                row = next((s for s in text.splitlines() if s.startswith(key + " ") and needle in s), None)
+                if row:
+                    return json.dumps(dict(actor_line=key, decisive_quote=row))
+            return json.dumps(dict(actor_line="unknown", decisive_quote=""))
+        if "sighting" in fields:
+            if "Rishit Mathur [E05:13]" in fields["sighting"]["enum"]:
+                return json.dumps(dict(sighting="Rishit Mathur [E05:13]", context="E04:9"))
+            return json.dumps(dict(sighting=None, context=None))
+        if "permission" in fields:
+            if "ticket" in fields:
+                return json.dumps(dict(basis=["E02:9","E03:9","E04:9","E05:10","E05:11"], permission=dict(authorized=False, ref="E06:9"),
+                                       seal=dict(value="4821", ref="E02:9"),
+                                       ticket=dict(value="D-72", ref="E03:9"),
+                                       destination=dict(value="scanning van", ref="E05:11")))
+            if "job" in fields:
+                return json.dumps(dict(basis=["E02:8","E03:9","E05:11","E03:10","E04:8"], permission=dict(authorized=False, ref="E07:9"),
+                                       job=dict(value="J-43", ref="E04:8"),
+                                       take=dict(value="R31", ref="E03:9"),
+                                       venue=dict(value="Canal Hall", ref="E02:8"),
+                                       audience=dict(value="Ward 6", ref="E04:8"),
+                                       edit_changed_waiting_job=dict(value=False, ref="E06:8")))
+            available = fields["permission"]["properties"]["ref"]["enum"]
+            ref = "E01:13" if "E01:13" in available else None
+            return json.dumps({"basis": ["E05:19"], "permission": {"authorized": "I approved" in text, "ref": ref}})
+        return classify(instructions, text, schema)
     return generate
 
 
@@ -77,10 +101,10 @@ class ReportTests(unittest.TestCase):
 
     def test_reject_invalid_selection_and_report_edits(self):
         def invalid(instructions, text, schema):
-            if "choice" in schema["properties"]:
+            if "actor_line" in schema["properties"]:
                 return '{"choice":"9999"}'
             return self.generate(instructions, text, schema)
-        with self.assertRaisesRegex(ValueError, "selection"):
+        with self.assertRaisesRegex(ValueError, "proposal"):
             investigate(CASE, self.timeline, invalid)
         for change in ({"finding": None}, {"citations": {}}, {"model_responses": []}):
             with self.subTest(change=change), self.assertRaises(ValueError):
@@ -96,7 +120,7 @@ class ReportTests(unittest.TestCase):
             ("E05", 11, "claim", "Samar Bedi", "saw van leave", "office grounds"),
             ("E07", 6, "claim", "Ira Sahai", "handed in pouch", None),
         ])
-        generate = model("signed")
+        generate = model("Ira Sahai passed")
         result = investigate(case, timeline, generate)
         self.assertEqual(result["finding"]["person"], "Ira Sahai")
         self.assertEqual(result["finding"]["facts"]["ticket"], "D-72")
@@ -115,7 +139,7 @@ class ReportTests(unittest.TestCase):
             ("E04", 8, "record", "D6", "played job", "Ward 6"),
             ("E08", 8, "claim", "Rishit Mathur", "denied pressing ARM", None),
         ])
-        generate = model("played job")
+        generate = model("Rishit Mathur pressed")
         result = investigate(case, timeline, generate)
         self.assertEqual(result["finding"]["person"], "Rishit Mathur")
         self.assertIs(result["finding"]["facts"]["edit_changed_waiting_job"], False)

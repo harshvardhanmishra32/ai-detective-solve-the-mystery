@@ -8,6 +8,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from evaluate_report import grade
+from evidence_links import EvidenceLinks
+from evidence_trail import check_permission, check_details
 from investigate import investigate, markdown
 from tests.test_contradictions import classifier, fixture
 
@@ -90,6 +92,25 @@ class ReportTests(unittest.TestCase):
                 doc.write_text("\n".join(lines))
                 result = investigate(case, self.timeline, self.generate)
                 self.assertIs(result["permission"]["authorized"], expected)
+
+    def test_unquoted_detail_and_negated_approval(self):
+        links = EvidenceLinks(CASE, self.timeline)
+        values, refs = check_details(links, {
+            "asset": {"value": "SF-LT-027", "ref": "E01:9"},
+            "serial": {"value": "never-in-evidence", "ref": "E01:9"},
+            "storage": {"value": None, "ref": None},
+        })
+        self.assertEqual(values, {"asset": "SF-LT-027"})
+        self.assertEqual(refs, {"asset": "E01:9"})
+        with TemporaryDirectory() as root:
+            case = Path(root) / CASE.name
+            shutil.copytree(CASE, case, ignore=shutil.ignore_patterns("solution.json"))
+            doc = next((case / "evidence").glob("E01_*"))
+            doc.write_text(doc.read_text() + "\nThis action was not approved.\n")
+            links = EvidenceLinks(case, self.timeline)
+            r = next(k for k, line in links.lines.items() if "was not approved." in line.text)
+            result = check_permission(links, "Was it allowed?", dict(ref=r, authorized=True), [r])
+            self.assertIsNone(result["authorized"])
 
     def test_conflicting_account_is_not_enough(self):
         for cue in ("black bag", "No laptop", "no matching line"):

@@ -7,7 +7,7 @@ from proposals import alternative, propose_actor, related, review
 
 
 def check_details(links, claims):
-    values, refs = {}, []
+    values, refs = {}, {}
     for key, claim in claims.items():
         value, r = claim["value"], claim["ref"]
         if not r or value is None:
@@ -16,7 +16,7 @@ def check_details(links, claims):
             if not value.strip() or value.casefold() not in links.lines[r].text.casefold():
                 continue
         values[key] = value
-        refs.append(r)
+        refs[key] = r
     return values, refs
 
 
@@ -33,6 +33,8 @@ def check_permission(links, question, decision, policy):
     if requested and cited and requested.isdisjoint(cited):
         return unknown
     # General safeguards against using silence as a denial or a request as a grant.
+    if value and re.search(r"\b(no|never|not|denied|refused|revoked|prohibited)\b", links.lines[r].text, re.I):
+        return unknown
     if value and not re.search(r"\b(approved|authorized|granted|permitted)\b", links.lines[r].text, re.I):
         return unknown
     if not value and not re.search(r"\b(no|not|never|only|denied|refused|revoked|prohibited)\b", language, re.I):
@@ -47,7 +49,7 @@ def investigate_evidence(case, timeline, brief, generate):
     details = brief.get("details", {})
     if not isinstance(question, str) or not question.strip() or not isinstance(details, dict):
         raise ValueError("Expected a question and optional detail descriptions")
-    if "permission" in details or not all(isinstance(v, str) for v in details.values()):
+    if {"permission", "basis"} & details.keys() or not all(isinstance(v, str) for v in details.values()):
         raise ValueError("Invalid detail descriptions")
     links = EvidenceLinks(case, timeline)
     actor, errors = propose_actor(links, question, generate)
@@ -61,10 +63,10 @@ def investigate_evidence(case, timeline, brief, generate):
             return None, dict(authorized=None, refs=[], reason="Incomplete event chain."), None, errors
     facts, refs = check_details(links, claims)
     chain = related(links, question, action)
-    finding = dict(person=person, action=action, facts=facts,
+    finding = dict(person=person, action=action, facts=facts, fact_refs=refs,
                    summary=f"The evidence points to {person} for the action in the question.",
                    limitation="The cited passages establish what was recorded. Attribution and intent require review.",
-                   refs=list(dict.fromkeys([action, *chain, *basis, *refs])),
+                   refs=list(dict.fromkeys([action, *chain, *basis, *refs.values()])),
                    direct=not links.context(action) and any(
                        e["kind"] == "observation" for e in links.events[action]))
     return finding, check_permission(links, question, decision, policy), alternative(links, person, question, generate), errors

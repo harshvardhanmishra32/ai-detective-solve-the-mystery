@@ -45,6 +45,21 @@ def matches_lead(report, target, reference):
             and linked(lead["refs"], reference["supporting_citations"]))
 
 
+def matches_detail(actual, expected):
+    """A snake_case rubric label can denote a literal phrase in the source."""
+    if type(actual) is not type(expected):
+        return False
+    if actual == expected:
+        return True
+    if not isinstance(expected, str) or not expected.islower() or "_" not in expected:
+        return False
+    if not all(word.isalpha() for word in expected.split("_")):
+        return False
+    words = actual.casefold().split()
+    label = expected.casefold().split("_")
+    return words == label or (words[:1] == ["the"] and words[1:] == label)
+
+
 def grade(case, saved):
     report = replay(case, saved)
     key = json.loads((case / "solution.json").read_text(encoding="utf-8"))
@@ -56,7 +71,7 @@ def grade(case, saved):
     for name, expected in targets.items():
         if name not in ("culprit", "authorized", "key_events", "contradictions", "false_lead"):
             actual = finding.get("facts", {}).get(name)
-            checks[name] = type(actual) is type(expected) and actual == expected
+            checks[name] = matches_detail(actual, expected)
     if "key_events" in targets:
         for event_id, action, hits in evaluate(case, report["events"]):
             checks[f"{event_id} {action}"] = bool(hits)

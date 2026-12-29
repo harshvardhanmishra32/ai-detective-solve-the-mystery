@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 
 from benchmark import run, summarize
-from evaluate_report import replay
+from evaluate_report import matches_detail, replay
 from tests.test_investigation import CASE, ROOT, model
 
 
@@ -43,3 +43,12 @@ class BenchmarkTests(unittest.TestCase):
         report["model_responses"].append(None)
         with self.assertRaisesRegex(ValueError, "extra"):
             replay(self.case, report)
+
+    def test_phrase_labels_do_not_change_identifier_or_boolean_grading(self):
+        self.assertTrue(matches_detail("the delivery truck", "delivery_truck"))
+        self.assertTrue(matches_detail("Delivery truck", "delivery_truck"))
+        for answer in ("truck", "delivery", "the wrong delivery truck", "delivery truck crate"):
+            self.assertFalse(matches_detail(answer, "delivery_truck"))
+        self.assertFalse(matches_detail("ab 42", "AB_42"))
+        self.assertFalse(matches_detail("ab-42", "AB-42"))
+        self.assertFalse(matches_detail(0, False))

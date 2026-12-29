@@ -48,7 +48,7 @@ class EvidenceLinkTests(unittest.TestCase):
         (self.case / "question.json").write_text(json.dumps(brief))
         answers = [
             dict(actor_line="Jo Vale [X:2]", decisive_quote="Jo Vale turned the dial."),
-            dict(basis=["Y:2"], permission=dict(authorized=None, ref=None),
+            dict(basis=["Y:2"],
                  relay=dict(value="RT-88", ref="Y:2"), reason=dict(value="repair", ref="X:2")),
         ]
         model = Mock(side_effect=map(json.dumps, answers))
@@ -79,12 +79,12 @@ class EvidenceLinkTests(unittest.TestCase):
             "question": "Who turned the dial?", "details": {"relay": "Relay identifier"}}))
         answers = [
             dict(actor_line="Jo Vale [X:2]", decisive_quote="Jo Vale turned the dial."),
-            dict(basis=["Y:2"], permission=dict(authorized=None, ref=None),
+            dict(basis=["Y:2"],
                  relay=dict(value="RT-12", ref="Y:3")),
         ]
         model = Mock(side_effect=map(json.dumps, answers))
         with self.assertRaisesRegex(ValueError, "relay.ref"):
             investigate(self.case, self.timeline, model)
         fields = model.call_args.args[2]["properties"]
-        self.assertIn("Y:3", fields["permission"]["properties"]["ref"]["enum"])
+        self.assertNotIn("Y:3", fields["relay"]["properties"]["ref"]["enum"])
         self.assertNotIn("Y:3", fields["basis"]["items"]["enum"])

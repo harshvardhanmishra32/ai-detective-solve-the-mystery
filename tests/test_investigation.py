@@ -35,22 +35,24 @@ def model(needle):
             if "Rishit Mathur [E05:13]" in fields["sighting"]["enum"]:
                 return json.dumps(dict(sighting="Rishit Mathur [E05:13]", context="E04:9"))
             return json.dumps(dict(sighting=None, context=None))
-        if "permission" in fields:
+        if "basis" in fields:
             if "ticket" in fields:
-                return json.dumps(dict(basis=["E02:9","E03:9","E04:9","E05:10","E05:11"], permission=dict(authorized=False, ref="E06:9"),
+                return json.dumps(dict(basis=["E02:9","E03:9","E04:9","E05:10","E05:11"],
                                        seal=dict(value="4821", ref="E02:9"),
                                        ticket=dict(value="D-72", ref="E03:9"),
                                        destination=dict(value="scanning van", ref="E05:11")))
             if "job" in fields:
-                return json.dumps(dict(basis=["E02:8","E03:9","E05:11","E03:10","E04:8"], permission=dict(authorized=False, ref="E07:9"),
+                return json.dumps(dict(basis=["E02:8","E03:9","E05:11","E03:10","E04:8"],
                                        job=dict(value="J-43", ref="E04:8"),
                                        take=dict(value="R31", ref="E03:9"),
                                        venue=dict(value="Canal Hall", ref="E02:8"),
                                        audience=dict(value="Ward 6", ref="E04:8"),
                                        edit_changed_waiting_job=dict(value=False, ref="E06:8")))
-            available = fields["permission"]["properties"]["ref"]["enum"]
-            ref = "E01:13" if "E01:13" in available else None
-            return json.dumps({"basis": ["E05:19"], "permission": {"authorized": "I approved" in text, "ref": ref}})
+            return json.dumps({"basis": ["E05:19"]})
+        if "authorized" in fields:
+            available = fields["ref"]["enum"]
+            ref = next((r for r in ("E01:13", "E06:9", "E07:9") if r in available), None)
+            return json.dumps({"authorized": "I approved" in text, "ref": ref})
         return classify(instructions, text, schema)
     return generate
 

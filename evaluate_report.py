@@ -19,6 +19,8 @@ def replay(case, saved):
             raise ValueError("Missing model response") from exc
 
     rebuilt = investigate(case, saved["events"], generate)
+    if any(True for _ in responses):
+        raise ValueError("Unexpected extra model response")
     if rebuilt != {k: v for k, v in saved.items() if k != "model"}:
         raise ValueError("Report differs from a replay using current evidence and saved responses")
     return rebuilt
@@ -48,23 +50,27 @@ def grade(case, saved):
     key = json.loads((case / "solution.json").read_text(encoding="utf-8"))
     targets = key["must_find"]
     finding = report["finding"] or {}
-    checks = {"culprit": finding.get("person") == targets["culprit"],
-              "authorized": report["permission"]["authorized"] is targets["authorized"]}
+    checks = {"culprit": finding.get("person") == targets["culprit"]}
+    if "authorized" in targets:
+        checks["authorized"] = report["permission"]["authorized"] is targets["authorized"]
     for name, expected in targets.items():
         if name not in ("culprit", "authorized", "key_events", "contradictions", "false_lead"):
             actual = finding.get("facts", {}).get(name)
             checks[name] = type(actual) is type(expected) and actual == expected
-    for event_id, action, hits in evaluate(case, report["events"]):
-        checks[f"{event_id} {action}"] = bool(hits)
-    rows, extra = evaluate_conflicts(case, report["conflicts"])
-    for ref, claim, match in rows:
-        checks[f"{ref} {claim}"] = match is not None
-    if extra:
-        checks["unmatched conflicts"] = False
-    target = targets["false_lead"]
-    reference = next(c for c in key["misleading_clues"] if c["misleading_clue_id"] == target["ref"])
-    checks[f'{target["ref"]} {target["item"]} / {target["explanation"]}'] = matches_lead(
-        report, target, reference)
+    if "key_events" in targets:
+        for event_id, action, hits in evaluate(case, report["events"]):
+            checks[f"{event_id} {action}"] = bool(hits)
+    if "contradictions" in targets:
+        rows, extra = evaluate_conflicts(case, report["conflicts"])
+        for ref, claim, match in rows:
+            checks[f"{ref} {claim}"] = match is not None
+        if extra:
+            checks["unmatched conflicts"] = False
+    if "false_lead" in targets:
+        target = targets["false_lead"]
+        reference = next(c for c in key["misleading_clues"] if c["misleading_clue_id"] == target["ref"])
+        checks[f'{target["ref"]} {target["item"]} / {target["explanation"]}'] = matches_lead(
+            report, target, reference)
     return checks
 
 

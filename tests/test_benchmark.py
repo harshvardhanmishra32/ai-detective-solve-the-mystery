@@ -1,0 +1,45 @@
+import json
+import shutil
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import Mock
+
+from benchmark import run, summarize
+from evaluate_report import replay
+from tests.test_investigation import CASE, ROOT, model
+
+
+class BenchmarkTests(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.case = Path(tmp.name) / CASE.name
+        shutil.copytree(CASE, self.case, ignore=shutil.ignore_patterns("solution.json"))
+        self.timeline = json.loads((ROOT / "examples/case_01_timeline.json").read_text())
+
+    def test_fresh_proposals_and_grading_only_after_predictions(self):
+        generate = Mock(side_effect=model("orange strip"))
+        reports = run(self.case, self.timeline, generate, 2)
+        proposals = [c for c in generate.call_args_list if "actor_line" in c.args[2]["properties"]]
+        self.assertEqual(len(proposals), 2)
+        self.assertIsNone(summarize(self.case, reports)["actor_correct"])
+        key = {"must_find": {"culprit": "Nalin Vardhan", "authorized": False}}
+        (self.case / "solution.json").write_text(json.dumps(key))
+        reports += run(self.case, self.timeline, Mock(side_effect=RuntimeError("offline")), 1)
+        reports += run(self.case, self.timeline, model("nothing matches"), 1)
+        result = summarize(self.case, reports)
+        self.assertEqual(result["runs"], 4)
+        self.assertEqual(result["actor_correct"], 2)
+        self.assertEqual(result["all_checks_passed"], 2)
+        self.assertEqual(result["trials"][2]["error"], "offline")
+        self.assertIn("culprit", result["trials"][3]["missed"])
+
+    def test_unused_replies_and_empty_benchmark_rejected(self):
+        generate = model("orange strip")
+        with self.assertRaises(ValueError):
+            run(self.case, self.timeline, generate, 0)
+        report = run(self.case, self.timeline, generate, 1)[0]
+        report["model_responses"].append(None)
+        with self.assertRaisesRegex(ValueError, "extra"):
+            replay(self.case, report)

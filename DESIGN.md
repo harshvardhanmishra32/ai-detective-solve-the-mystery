@@ -25,6 +25,7 @@ BM25 ranks original lines across the case. Hyphenated IDs and clock readings sta
 3. Ask Qwen for an actor paired with a source line ID and a verbatim action, or an explicit abstention. Python checks the JSON schema, the quote against the cited line, the name, competing candidates' question-term coverage and links to another document. The model can correct a quotation or reconsider a rejected candidate in at most three calls. An explicit abstention stops the loop.
 4. Ask separately for the evidence chain, requested details and permission decision. Check each source ID, require literal text for string values and keep booleans as inferences. Look for an alternative explanation in another document. An unsupported answer stays unresolved. Reviewers should inspect the citations for scope, completeness and meaning.
 5. When interview evidence exists, classify witness sentences and compare them with retrieved records. The existing English conflict predicates are supplemental. An interview is optional and a contradiction alone cannot select the actor.
+6. Withhold details supported by a disputed source line or a competing serial number from the same identifier family at the selected instant. Flag approval if a different serial is cited or another passage in the policy document covers more of the question. These conservative checks can withhold a valid answer. An unresolved permission decision is distinct from a documented denial.
 
 ### Report and review
 

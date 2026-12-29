@@ -11,6 +11,7 @@ from extraction import load_evidence
 from findings import assess
 from llm_client import Ollama
 from retrieval import EvidenceIndex
+from scope_checks import check_scope
 from suspects import ref, track_people
 
 
@@ -43,6 +44,7 @@ def investigate(case, timeline, generate):
         conflicts = detect(case, timeline, record)
     else:
         conflicts = dict(case_id=case.name, witness_documents=[], statements_checked=0, contradictions=[])
+    check_scope(finding, authorization, conflicts, timeline, index, brief["question"], rejections)
     people = track_people(timeline, conflicts)
     if finding:
         people.setdefault(finding["person"], dict(accounts=[], actions=[finding["action"]], conflicts=[]))

@@ -39,7 +39,7 @@ def check_permission(links, question, decision, policy):
         return unknown
     if not value and not re.search(r"\b(no|not|never|only|denied|refused|revoked|prohibited)\b", language, re.I):
         return unknown
-    return dict(authorized=value, refs=refs,
+    return dict(authorized=value, refs=refs, decision_ref=r,
                 reason="The model interprets the cited permission records as covering this action."
                 if value else "The model interprets the cited permission records as excluding this action.")
 
@@ -65,7 +65,7 @@ def investigate_evidence(case, timeline, brief, generate):
     chain = related(links, question, action)
     finding = dict(person=person, action=action, facts=facts, fact_refs=refs,
                    summary=f"The evidence points to {person} for the action in the question.",
-                   limitation="The cited passages establish what was recorded. Attribution and intent require review.",
+                   limitation="The evidence does not establish intent.",
                    refs=list(dict.fromkeys([action, *chain, *basis, *refs.values()])),
                    direct=not links.context(action) and any(
                        e["kind"] == "observation" for e in links.events[action]))

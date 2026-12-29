@@ -22,6 +22,13 @@ def terms(text):
                           "with", "who", "which", "what", "where", "this", "how", "when"}}
 
 
+def precise_instant(event):
+    if event["when"] and event["precision"] == "stated":
+        when = datetime.fromisoformat(event["when"].replace("Z", "+00:00"))
+        if when.strftime("%H:%M:%S") in event["exact_quote"]:
+            return when
+
+
 class EvidenceLinks:
     def __init__(self, case, timeline):
         validate_timeline(case, timeline)
@@ -42,10 +49,9 @@ class EvidenceLinks:
             if r not in self.lines or self.lines[r].text != e["exact_quote"]:
                 raise ValueError("Expected a complete current source line")
             self.events[r].append(e)
-            if e["when"] and e["precision"] == "stated":
-                when = datetime.fromisoformat(e["when"].replace("Z", "+00:00"))
-                if when.strftime("%H:%M:%S") in e["exact_quote"]:
-                    self.moments[when].add(r)
+            when = precise_instant(e)
+            if when is not None:
+                self.moments[when].add(r)
             # A device event can corroborate an action, never identify its operator by itself.
             name = e["who"]
             if (e["kind"] != "record" and name and name.casefold() != "null"

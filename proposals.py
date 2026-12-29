@@ -40,7 +40,9 @@ def check_choice(links, question, options, choice):
     person, r = links.anchors[key]
     quote = choice["decisive_quote"].removeprefix(key).strip()
     actual = links.lines[r].text
-    if (not quote or not actual.endswith(quote) or person not in quote
+    # The model may omit a leading clock, but never trim other qualifiers.
+    without_clock = re.sub(r"^\d{2}:\d{2}(?::\d{2})?\s+", "", actual)
+    if (not quote or quote not in (actual, without_clock) or person not in quote
             or len(quote.split()) <= len(person.split())):
         return "Copy the action of the cited person exactly from that line."
     query = terms(question)

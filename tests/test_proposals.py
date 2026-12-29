@@ -37,6 +37,15 @@ class ProposalTests(unittest.TestCase):
         self.assertIsNone(propose_actor(self.links, self.question, mock, attempts=2)[0])
         self.assertEqual(mock.call_count, 2)
 
+    def test_only_leading_clock_may_be_omitted(self):
+        key = "Nalin Vardhan [E05:19]"
+        line = self.links.lines["E05:19"].text
+        mock = Mock(side_effect=[self.answer(key, line.split(" ", 2)[2]),
+                                 self.answer(key, line.split(" ", 1)[1])])
+        result, errors = propose_actor(self.links, self.question, mock)
+        self.assertEqual(result, ("Nalin Vardhan", "E05:19"))
+        self.assertEqual(len(errors), 1)
+
     def test_nonexistent_actor_line_rejected(self):
         with self.assertRaises(ValueError):
             propose_actor(self.links, self.question, Mock(return_value=self.answer("Q [Z:8]", "Q")))

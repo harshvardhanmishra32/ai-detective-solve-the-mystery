@@ -1,8 +1,11 @@
+import json
 import unittest
+from unittest.mock import Mock
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from evidence_links import EvidenceLinks
+from investigate import investigate, markdown
 from tests.test_contradictions import fixture
 
 
@@ -38,3 +41,33 @@ class EvidenceLinkTests(unittest.TestCase):
         self.timeline["timeline"][0]["line_start"] = 1
         with self.assertRaises(ValueError):
             EvidenceLinks(self.case, self.timeline)
+
+    def test_new_question_without_interviews_case_type_or_key(self):
+        brief = dict(question="Who turned the dial?", details={
+            "relay": "Associated relay", "reason": "Reason for changing the dial"})
+        (self.case / "question.json").write_text(json.dumps(brief))
+        answers = [
+            dict(actor_line="Jo Vale [X:2]", decisive_quote="Jo Vale turned the dial."),
+            dict(basis=["Y:2"], permission=dict(authorized=None, ref=None),
+                 relay=dict(value="RT-88", ref="Y:2"), reason=dict(value="repair", ref="X:2")),
+        ]
+        model = Mock(side_effect=map(json.dumps, answers))
+        result = investigate(self.case, self.timeline, model)
+        self.assertEqual(model.call_count, 2)
+        self.assertEqual(result["finding"]["person"], "Jo Vale")
+        self.assertEqual(result["finding"]["facts"], {"relay": "RT-88"})
+        self.assertEqual(result["labels"]["details"], {"relay": "Inference", "reason": "Unknown"})
+        self.assertEqual(result["labels"]["permission"], "Unknown")
+        text = markdown(result)
+        self.assertIn("**Fact** · “12:10:11 Jo Vale turned the dial.”", text)
+        self.assertIn("**Inference** · Relay · RT-88 [Y:2]", text)
+        self.assertIn("**Unknown** · Reason remains unresolved.", text)
+        self.assertNotIn("repair", text)
+
+    def test_abstention_keeps_unresolved_question_visible(self):
+        (self.case / "question.json").write_text('{"question": "Who turned the dial?"}')
+        model = Mock(return_value=json.dumps(dict(actor_line="unknown", decisive_quote="")))
+        result = investigate(self.case, self.timeline, model)
+        self.assertEqual(result["labels"]["finding"], "Unknown")
+        self.assertIn("**Unknown** · Insufficient evidence", markdown(result))
+        self.assertIn("**Unknown** · Authorization unresolved", markdown(result))

@@ -60,6 +60,15 @@ def investigate(case, timeline, generate):
         refs.update(lead["refs"])
     return {
         "case_id": case.name, "question": brief["question"], "finding": finding,
+        "labels": {
+            "finding": "Inference" if finding else "Unknown",
+            "permission": "Inference" if authorization["authorized"] is not None else "Unknown",
+            "details": {k: "Inference" if finding and k in finding["facts"] else "Unknown"
+                        for k in brief.get("details", {})},
+            "people": "Inference", "events": "Inference", "citations": "Fact",
+            "conflicts": "Inference" if conflicts["contradictions"] else "Unknown",
+            "false_lead": "Inference" if lead else "Unknown", "intent": "Unknown",
+        },
         "permission": authorization, "people": people, "false_lead": lead,
         "rejections": rejections, "conflicts": conflicts, "events": timeline, "model_responses": answers,
         "citations": {r: p.citation() for r, p in index.passages.items() if r in refs},
@@ -73,62 +82,82 @@ def links(refs):
 def markdown(report):
     finding = report["finding"]
     auth = report["permission"]
-    lines = ["# AI Detective · Investigation report", "", report["question"], "", "## Finding", ""]
+    labels = report["labels"]
+    lines = ["# AI Detective · Investigation report", "", report["question"], "",
+             "*Fact means the source contains those words. An inference is an interpretation. "
+             "Unknown means the evidence or checks left the question open.*", "", "## Finding", ""]
+
+    def statement(label, text, refs=()):
+        lines.extend([f"**{label}** · {text}" + (" " + links(refs) if refs else ""), ""])
+
+    def quote(r):
+        statement(labels["citations"], f'“{report["citations"][r]["exact_quote"]}”', [r])
+
     if finding:
         profile = report["people"][finding["person"]]
-        lines.extend([f"**{finding['person']} · {profile['confidence']} confidence**", "",
-                      finding["summary"] + " " + links(finding["refs"]), "", profile["basis"],
-                      "", finding["limitation"], ""])
+        statement(labels["finding"], finding["summary"], finding["refs"])
+        quote(finding["action"])
+        statement("Inference", f'{profile["confidence"].capitalize()} confidence. {profile["basis"]}',
+                  profile["support"])
+        statement(labels["intent"], finding["limitation"])
     else:
-        lines.extend(["Insufficient evidence to attribute this action to one person.", ""])
+        statement(labels["finding"], "Insufficient evidence to attribute this action to one person.")
+    for key, label in labels["details"].items():
+        title = key.replace("_", " ").capitalize()
+        if label == "Unknown":
+            statement(label, f"{title} remains unresolved.")
+        else:
+            value = finding["facts"][key]
+            if isinstance(value, bool):
+                value = "yes" if value else "no"
+            statement(label, f"{title} · {value}", [finding["fact_refs"][key]])
     decision = {True: "Authorized", False: "Unauthorized", None: "Authorization unresolved"}
-    lines += [f"**{decision[auth['authorized']]}**", "", auth["reason"] + " " + links(auth["refs"]),
-              "", "## People considered", "",
-              "Confidence refers to the action in the question. Intent is outside this assessment.", ""]
+    statement(labels["permission"], f"{decision[auth['authorized']]}. {auth['reason']}", auth["refs"])
+
+    lines += ["## People considered", ""]
     for name, profile in report["people"].items():
-        lines += [f"### {name} · {profile['confidence']} confidence", ""]
-        if not finding or name != finding["person"]:
-            if not report["false_lead"] or name != report["false_lead"]["who"]:
-                lines += [profile["assessment"], ""]
-            else:
-                lines += ["See the alternative explanation below.", ""]
-        if profile["actions"]:
-            lines += ["Recorded activity", ""]
-            for r in profile["actions"]:
-                lines.append(f'- {report["citations"][r]["exact_quote"]} ' + links([r]))
-            lines.append("")
-        for key, title in (("accounts", "Accounts"), ("support", "Reasons to consider"),
-                           ("counter", "Counterpoints or qualifications")):
-            if profile[key] and (key != "support" or profile[key] != profile["actions"]):
-                lines.append(f"- {title} {links(profile[key])}")
+        lines += [f"### {name}", ""]
+        statement(labels["people"], f'{profile["confidence"].capitalize()} confidence. {profile["basis"]}',
+                  profile["support"] + profile["counter"])
+        for r in profile["actions"]:
+            quote(r)
+        if profile["accounts"]:
+            statement("Fact", "Recorded accounts", profile["accounts"])
+        if profile["counter"]:
+            statement("Inference", "Counterpoints or qualifications", profile["counter"])
         if profile["conflicts"]:
-            lines.append("- See " + ", ".join(f"conflict {i}" for i in profile["conflicts"]))
-        lines.append("")
+            statement("Inference", "See " + ", ".join(f"conflict {i}" for i in profile["conflicts"]),
+                      profile["accounts"])
+
     lines += ["## Conflicting accounts", ""]
     if not report["conflicts"]["contradictions"]:
-        lines += ["No supported conflict found in the checked statements.", ""]
+        statement(labels["conflicts"], "No conflict was established by the available checks.")
     for i, clash in enumerate(report["conflicts"]["contradictions"], 1):
-        lines += [f"### Conflict {i}", "", f"“{clash['statement']}” " + links([ref(clash["claim"])]),
-                  "", clash["reason"] + " " + links(map(ref, clash["counter_evidence"])), ""]
+        lines += [f"### Conflict {i}", ""]
+        claim = ref(clash["claim"])
+        statement("Fact", f'The account states “{clash["statement"]}”', [claim])
+        statement(labels["conflicts"], clash["reason"], [claim, *map(ref, clash["counter_evidence"])])
     lead = report["false_lead"]
     lines += ["## Alternative explanation", ""]
     if lead:
-        clue = report["citations"][lead["clue"]]["exact_quote"]
-        lines += [f"**{lead['who']}**", "", f"“{clue}” " + links([lead["clue"]]), "",
-                  lead["explanation"] + " " + links(lead["refs"]), ""]
+        quote(lead["clue"])
+        for r in lead["refs"]:
+            quote(r)
+        statement(labels["false_lead"], f"{lead['who']} · {lead['explanation']}", [lead["clue"], *lead["refs"]])
     else:
-        lines += ["No alternative lead could be resolved.", ""]
-    lines += ["## Timeline", "", "Times retain their recorded offsets. The source links open the original wording.", "",
-              "| Time | Type | Actor | Extracted action | Source |", "|---|---|---|---|---|"]
+        statement(labels["false_lead"], "No alternative lead could be resolved.")
+    lines += ["## Timeline", "", "| Label | Time | Type | Actor | Extracted action | Source |",
+              "|---|---|---|---|---|---|"]
     for event in report["events"]["timeline"]:
         prefix = "About " if event["precision"] == "approximate" else ""
         action = event["what"].replace("|", "\\|").replace("\n", " ")
-        lines.append(f'| {prefix}{event["when"]} | {event["kind"]} | {event["who"] or "Unknown"} | '
+        who = (event["who"] or "Unknown").replace("|", "\\|").replace("\n", " ")
+        lines.append(f'| {labels["events"]} | {prefix}{event["when"]} | {event["kind"]} | {who} | '
                      f'{action} | {links([ref(event)])} |')
     lines += ["", "## Original evidence", ""]
     for r, citation in report["citations"].items():
         lines += [f'<a id="source-{r.replace(":", "-")}"></a>', "",
-                  f'**{r}** · `{citation["source_filename"]}`', "", "> " + citation["exact_quote"], ""]
+                  f'**Fact** · **{r}** · `{citation["source_filename"]}`', "", "> " + citation["exact_quote"], ""]
     return "\n".join(lines)
 
 

@@ -88,3 +88,19 @@ class EvidenceLinkTests(unittest.TestCase):
         fields = model.call_args.args[2]["properties"]
         self.assertNotIn("Y:3", fields["relay"]["properties"]["ref"]["enum"])
         self.assertNotIn("Y:3", fields["basis"]["items"]["enum"])
+
+    def test_conflicting_serial_rechecked_only_against_synchronized_record(self):
+        (self.case / "question.json").write_text(json.dumps({
+            "question": "Who turned the dial?", "details": {"relay": "Relay identifier"}}))
+        answers = [
+            dict(actor_line="Jo Vale [X:2]", decisive_quote="Jo Vale turned the dial."),
+            dict(basis=["Y:2"], relay=dict(value="RT-86", ref="Y:2")),
+            dict(answer="RT-88"),
+        ]
+        model = Mock(side_effect=map(json.dumps, answers))
+        result = investigate(self.case, self.timeline, model)
+        choices = model.call_args.args[2]["properties"]["answer"]["enum"]
+        self.assertIn("RT-88", choices)
+        self.assertNotIn("RT-86", choices)
+        self.assertEqual(result["finding"]["facts"], {"relay": "RT-88"})
+        self.assertEqual(result["finding"]["fact_refs"], {"relay": "Y:2"})

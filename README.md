@@ -4,7 +4,7 @@ AI Detective explores how an AI system could reconstruct an incident from workpl
 
 ## Sample investigation reports
 
-**Spoilers ahead.** Each report reveals the findings. To solve the cases yourself, start with the evidence below.
+**Spoilers ahead.** These historical reports came from the earlier case-specific solver on 28 December 2026. To solve the cases yourself, start with the evidence below.
 
 - [Case 1 — The Last Entry at Cedar Room](examples/case_01_report.md)
 - [Case 2 — Two Green Covers](examples/case_02_report.md)
@@ -88,7 +88,7 @@ python evaluate.py runs/case_03.json --case cases/case_03
 
 The schema restricts quotations to eligible lines in the current document. It excludes common metadata labels, greetings and interviewer prompts. This approach works best for short files with one statement per line. The model can still combine several actions in a long paragraph.
 
-Only [evaluate.py](evaluate.py) opens the answer key during a live run. It rechecks the citations and chronological order, then checks the required events against their actors, times, precision and source passages. The three cases have six, eight and ten required events respectively. Review the action text beside each match. A correct quotation can still be misinterpreted. A missing match may also mean the model cited a different passage.
+For timeline grading, [evaluate.py](evaluate.py) opens the answer key after extraction. It rechecks the citations and chronological order, then checks the required events against their actors, times, precision and source passages. The three cases have six, eight and ten required events respectively. Review the action text beside each match. A correct quotation can still be misinterpreted. A missing match may also mean the model cited a different passage.
 
 ### Case 1 verification
 
@@ -159,9 +159,22 @@ python investigate.py cases/case_03 runs/case_03.json --markdown runs/report_03.
 
 Open the Markdown report to review the finding, authorization, people considered, contradictory accounts, alternative explanation and dated timeline. Each source link points to the original line in the evidence appendix. An unresolved attribution or permission decision produces a report and exit code 2. Input and model failures exit with code 1.
 
-The [investigator](investigate.py) runs the witness checks again and asks the model to select a relevant line from a short list or abstain. [Evidence checks](evidence_trail.py) follow the selected line across documents. The three supported questions concern a removal, a handover and a scheduled playback. A new kind of question may need a new comparison. The current checks assume English evidence, identifiable interviewees and consistent identifiers and clocks.
+The [investigator](investigate.py) uses one [proposal loop](proposals.py) across cases. Qwen chooses a named actor and a line ID, copies the action, or abstains. [Python](evidence_trail.py) checks the proposed evidence before accepting it. A rejected proposal can be retried twice. Read the [design](DESIGN.md) for the checks and their limitations.
 
-[Suspect tracking](suspects.py) considers the interviewees. A disputed statement alone cannot identify the responsible person. High confidence requires direct observation with corroboration. Medium means an indirect link such as matching a person's action to a timed device record. Low means the action lacks a unique link or independent support. These are review judgments about the action, not probabilities or findings about intent.
+The report marks source quotations as **Fact**, interpretations as **Inference** and unresolved questions as **Unknown**. A quoted claim establishes what someone said. Its accuracy still needs checking. [Suspect tracking](suspects.py) includes interviewees, with the proposed actor and alternative added if needed. Confidence refers to the action. A disputed statement alone cannot identify the responsible person.
+
+### Use a new case
+
+Supply a folder containing `evidence/*.txt` with matching document IDs and a `question.json` such as the following.
+
+```json
+{
+  "question": "Who turned the dial and was the adjustment authorized?",
+  "details": {"relay": "Associated relay identifier"}
+}
+```
+
+Only `question` is required. Use optional `details` for named fields, with a description containing the word `boolean` for a yes/no answer. The fields `basis` and `permission` are reserved. No case type, interview or answer key is needed. Use the same folder path for extraction and investigation. For an ungraded case keep the predictions before reviewing any reference answer.
 
 ### Grade a report offline
 
@@ -173,8 +186,20 @@ python evaluate_report.py cases/case_03 runs/report_03.json
 
 [The evaluator](evaluate_report.py) first rebuilds the report with the saved timeline, recorded model responses and current evidence. It then opens the separate key to check the actor, permission, case-specific facts, key events, conflict pairs and false lead. The false-lead check compares the person, applicable job ID, clue and supporting citations. Review the meaning of the explanation and the confidence level yourself. A citation match cannot establish that an interpretation is correct.
 
-On 28 December 2026, local Qwen3 4B investigation runs on the saved timelines matched 11 of 11 checks for Case 1, 16 of 16 for Case 2 and 20 of 20 for Case 3. These are checks on the three authored cases. The offline unit tests use simulated model choices. The [sample investigation reports](#sample-investigation-reports) are Markdown copies from these runs. The JSON files used for offline grading stay in the ignored `runs/` directory.
+On 28 December 2026, local Qwen3 4B investigation runs on the saved timelines matched 11 of 11 checks for Case 1, 16 of 16 for Case 2 and 20 of 20 for Case 3. These are checks on the three authored cases. The offline unit tests use simulated model choices. The [sample investigation reports](#sample-investigation-reports) are Markdown copies from that earlier solver. Regenerate JSON reports for the new schema before grading. The JSON files used for offline grading stay in the ignored `runs/` directory.
+
+### Repeat live investigations
+
+With local Ollama running, use [benchmark.py](benchmark.py) to run five fresh investigations per saved timeline. Each trial includes actor selection and the downstream review steps when applicable. The benchmark uses the same timeline in every trial and does not repeat extraction.
+
+```sh
+python benchmark.py cases/case_01 examples/case_01_timeline.json --save runs/trials_01
+python benchmark.py cases/case_02 runs/case_02.json --save runs/trials_02
+python benchmark.py cases/case_03 runs/case_03.json --save runs/trials_03
+```
+
+Use a new directory for each `--save` or omit it to print just the summary. The benchmark grades predictions after all trials. It reports the actor separately from a pass on every available check. Errors and abstentions stay in the denominator. Without a key, scores are null. A minimal grading key is a `solution.json` containing `must_find.culprit`. The three authored cases include a fuller rubric.
 
 ## Project status
 
-Step 4 is ready for review. All three cases support extraction, search, contradiction checks, suspect assessment, investigation reports and offline grading. Step 5 covers follow-up questions, new evidence, final testing, documentation and the demo.
+The generalized investigation engine is under review. The mentor's unseen case is pending. Step 5 covers follow-up questions, new evidence, final testing, documentation and the demo.

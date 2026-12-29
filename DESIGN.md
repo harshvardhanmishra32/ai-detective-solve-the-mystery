@@ -2,7 +2,7 @@
 
 ## What reaches the model
 
-Python reads UTF-8 text files in the case's `evidence/` folder. It checks each document ID against its filename and keeps the original text for citation checks. A public `question.json` supplies the question and investigation type. Only evaluators load `solution.json` after the investigation. The model never receives the answer key or grading criteria.
+Python reads UTF-8 text files in the case's `evidence/` folder. It checks each document ID against its filename and keeps the original text for citation checks. A public `question.json` supplies the question and optional descriptions of details to extract. Only grading code loads `solution.json` after the investigation. The model never receives the answer key or grading criteria.
 
 ## From documents to a timeline
 
@@ -18,8 +18,20 @@ BM25 ranks original lines across the case. Hyphenated IDs and clock readings sta
 
 ## How the model reasons and reports
 
-The detector rechecks the saved timeline and asks Ollama to classify individual witness sentences. Python tests the proposed comparison against the records, retrieving clock checks and procedures where needed. It returns possible conflicts with both citations. A reviewer must check that the passages concern the same event. Additional phrasings and conflict types can be missed.
+### One investigation loop
 
-Python tracks interviewees, their accounts and their recorded actions. Ollama selects a candidate source line or abstains. Python checks the item's description, follows package identifiers or traces a queued job to its playback. A device record needs a timed link to an identified person. A separate check examines the scope of permission.
+1. Validate the timeline and build a searchable index of original evidence lines. A named participant needs a literal match in a claim or observation. A device record alone does not identify its operator. Prefer observations and synchronized actions if any exist.
+2. Connect lines by exact instants recorded to the second and identifiers that occur on at most four lines. BM25 retrieves additional passages. These connections suggest possible relationships. Co-occurrence does not prove causation.
+3. Ask Qwen for an actor paired with a source line ID and a verbatim action, or an explicit abstention. Python checks the JSON schema, the quote against the cited line, the name, competing candidates' question-term coverage and links to another document. The model can correct a quotation or reconsider a rejected candidate in at most three calls. An explicit abstention stops the loop.
+4. Ask separately for the evidence chain, requested details and permission decision. Check each source ID, require literal text for string values and keep booleans as inferences. Look for an alternative explanation in another document. An unsupported answer stays unresolved. Reviewers should inspect the citations for scope, completeness and meaning.
+5. When interview evidence exists, classify witness sentences and compare them with retrieved records. The existing English conflict predicates are supplemental. An interview is optional and a contradiction alone cannot select the actor.
 
-The report cites evidence for and against each candidate. Confidence is high for corroborated direct observation, medium for indirect attribution and low for weak links. Repeated source names count once. Source labels only approximate independence. The evaluator replays the model's saved choices and compares individual findings with `must_find`. Human review remains necessary for meaning and confidence.
+### Report and review
+
+A **Fact** quotes a record or identifies its source. A witness's words establish what the account says. **Inference** marks attribution, authorization, summaries of actions, conflicts, confidence and other interpretations. **Unknown** marks unresolved questions, including intent. The JSON report keeps labels, source lines, model responses and rejection reasons for inspection. The Markdown version links statements to those sources.
+
+Confidence is high for a direct observation with supporting sources, medium for indirect attribution and low for weak links. Repeated source names count once. Source names only approximate independence. The evaluator replays the model's saved choices and compares individual findings with `must_find`. It cannot verify the reasoning solely from matching IDs.
+
+### Testing a new case
+
+Freeze the engine before reading the held-out case. Run the same timeline and investigation commands using only the public question and evidence. Keep the first predictions before opening any answer key. Run five fresh investigations with fixed model settings on the same saved timeline, count unresolved answers and failures, and report both actor and full-check results. Repeating this experiment measures consistency conditional on extraction. Evidence coverage, interpretation and held-out performance need separate review.

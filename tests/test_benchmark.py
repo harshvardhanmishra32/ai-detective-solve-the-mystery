@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 
 from benchmark import run, summarize
-from evaluate_report import matches_detail, replay
+from evaluate_report import matches_detail, matches_lead, replay
 from tests.test_investigation import CASE, ROOT, model
 
 
@@ -52,3 +52,16 @@ class BenchmarkTests(unittest.TestCase):
         self.assertFalse(matches_detail("ab 42", "AB_42"))
         self.assertFalse(matches_detail("ab-42", "AB-42"))
         self.assertFalse(matches_detail(0, False))
+
+    def test_matching_person_cannot_substitute_for_a_required_identifier_or_source(self):
+        clue = dict(document_id="C", exact_quote="Rae collected the parcel.")
+        support = dict(document_id="D", exact_quote="Parcel receipt AB-13.")
+        reference = dict(citations=[clue], supporting_citations=[support])
+        target = dict(who="Rae", job="AB-13")
+        lead = dict(who="Rae", clue="C:2", refs=["D:4"], identifier="AB-13")
+        report = dict(false_lead=lead, citations={"C:2": clue, "D:4": support})
+        self.assertTrue(matches_lead(report, target, reference))
+        for change in ({"identifier": "AB-12"}, {"identifier": None}, {"refs": ["C:2"]},
+                       {"clue": "D:4"}, {"who": "Alex"}):
+            changed = report | {"false_lead": lead | change}
+            self.assertFalse(matches_lead(changed, target, reference))

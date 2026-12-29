@@ -58,3 +58,15 @@ class LeadTests(unittest.TestCase):
             alternative(links, self.actor, self.question, model)
         model.return_value = json.dumps({"lead": None})
         self.assertIsNone(alternative(links, self.actor, self.question, model))
+
+    def test_same_minute_without_matching_receipt_id_is_not_a_link(self):
+        path = self.case / "evidence/Z.txt"
+        path.write_text(path.read_text().replace("CY-134", "CY-999"))
+        event = self.timeline["timeline"][4]
+        event["exact_quote"] = event["exact_quote"].replace("CY-134", "CY-999")
+        self.assertNotIn("Jo Vale [M:2] + Z:2", self.options())
+
+    def test_same_wall_clock_on_another_day_is_not_a_receipt(self):
+        for event in self.timeline["timeline"][4:]:
+            event["when"] = event["when"].replace("2026-03-02", "2026-03-03")
+        self.assertNotIn("Jo Vale [M:2] + Z:2", self.options())

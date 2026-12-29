@@ -31,10 +31,9 @@ def model(needle):
                 if row:
                     return json.dumps(dict(actor_line=key, decisive_quote=row))
             return json.dumps(dict(actor_line="unknown", decisive_quote=""))
-        if "sighting" in fields:
-            if "Rishit Mathur [E05:13]" in fields["sighting"]["enum"]:
-                return json.dumps(dict(sighting="Rishit Mathur [E05:13]", context="E04:9"))
-            return json.dumps(dict(sighting=None, context=None))
+        if "lead" in fields:
+            pair = "Rishit Mathur [E05:13] + E04:9"
+            return json.dumps({"lead": pair if pair in fields["lead"]["enum"] else None})
         if "basis" in fields:
             if "ticket" in fields:
                 return json.dumps(dict(basis=["E02:9","E03:9","E04:9","E05:10","E05:11"],

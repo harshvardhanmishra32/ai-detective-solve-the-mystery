@@ -29,7 +29,7 @@ def replay(case, saved):
 def matches_lead(report, target, reference):
     """Check the recorded sighting and independent explanation, not generated prose."""
     lead = report["false_lead"]
-    if not lead or lead["who"] != target["who"] or lead.get("job") != target.get("job"):
+    if not lead or lead["who"] != target["who"] or lead.get("identifier") != target.get("job"):
         return False
 
     def linked(refs, expected):

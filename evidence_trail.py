@@ -69,4 +69,4 @@ def investigate_evidence(case, timeline, brief, generate):
                    refs=list(dict.fromkeys([action, *chain, *basis, *refs.values()])),
                    direct=not links.context(action) and any(
                        e["kind"] == "observation" for e in links.events[action]))
-    return finding, check_permission(links, question, decision, policy), alternative(links, person, question, generate), errors
+    return finding, check_permission(links, question, decision, policy), alternative(links, actor, question, generate), errors

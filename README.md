@@ -299,7 +299,7 @@ On 28 December 2026, local Qwen3 4B investigation runs on the saved timelines ma
 
 ### Repeat live investigations
 
-[Read the benchmark and Step 6.3 offline review](BENCHMARK.md). All 15 historical follow-up investigations passed the rubric at the time. Under the stricter permission check, the five saved Case 2 response sequences each score 15/16 because the cited approval covers different items. Cases 1 and 3 retain full scores. The updated prompt still needs a fresh live benchmark.
+On 30 December 2026, [all 15 fresh investigations](BENCHMARK.md#step-66-live-regression-and-benchmark) passed every rubric check. The first actor proposal was correct in 10/15 trials. Case 2 needed a retry in all five. Each fresh [Case 2 permission decision](BENCHMARK.md#case-2-authorization) cited the closed register at E06:9 and scored 16/16 overall. Rebuilding the older responses under the same rules leaves permission unresolved at 15/16.
 
 With local Ollama running, use [benchmark.py](benchmark.py) to run five fresh investigations per saved timeline. Each trial includes actor selection and the downstream review steps when applicable. The benchmark uses the same timeline in every trial and does not repeat extraction.
 
@@ -320,6 +320,6 @@ Use a new directory for each `--save` or omit it to print just the summary. The 
 
 ## Project status
 
-The current review covers timestamp and document validation, permission checks, follow-up relevance, standing rules and the [demo walkthrough](DEMO.md). Fresh live regression and benchmark runs, the mentor’s unseen Case 4 and final review remain pending.
+The review covers timestamp and document validation, permission checks, follow-up relevance, standing rules and the [demo walkthrough](DEMO.md). The [Step 6.6 live regression and benchmark](BENCHMARK.md#step-66-live-regression-and-benchmark) passed at `81cb9bc`. Next, freeze the engine before opening the mentor’s unseen Case 4. Case 4 and final review remain pending.
 
 The [offline suite](#offline-setup) covers incomplete evidence, duplicate events, partial identifiers and modified reports. With local Ollama running, `python -m unittest tests.live_regression -v` exercises Case 1 re-investigation and a cited follow-up with Qwen.

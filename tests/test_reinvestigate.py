@@ -80,6 +80,35 @@ class RevisionTests(unittest.TestCase):
         self.assertFalse(self.output.exists())
         self.assertEqual(replay(self.case, self.saved), self.saved)
 
+    def test_new_policy_can_be_cited_without_an_event_and_survives_later_revisions(self):
+        rule = "Dial adjustments are prohibited."
+        policy = document(self.root, "P.txt", "Document type: Operating policy\n" + rule)
+        prior, delta = reinvestigate(self.case, self.saved, [policy], self.output, Mock(return_value="[]"))
+        self.assertEqual(delta["added_documents"], ["P"])
+        self.assertEqual(delta["added_events"], {"timeline": [], "undated": []})
+        self.assertEqual(prior["events"]["policy_documents"], ["P"])
+        self.assertIsNone(prior["finding"])
+        case = self.output / "cases/dial"
+        lookup = Mock(return_value='{"choice": "source P:3"}')
+        reply = answer(case, prior, "What does the policy say about dial adjustments?", lookup)
+        self.assertEqual(reply["label"], "Fact")
+        self.assertEqual(reply["answer"], rule)
+
+        generate = Mock(side_effect=map(json.dumps, [
+            [self.event], self.selection, {"basis": ["Y:2"]}, {"authorized": False, "ref": "P:3"}]))
+        output = self.root / "next"
+        updated, _ = reinvestigate(case, prior, [self.addition], output, generate)
+        self.assertEqual(updated["events"]["policy_documents"], ["P"])
+        self.assertIs(updated["permission"]["authorized"], False)
+        self.assertEqual(updated["citations"]["P:3"]["exact_quote"], rule)
+        self.assertEqual(replay(output / "cases/dial", updated), updated)
+
+    def test_bad_policy_extraction_does_not_publish_a_revision(self):
+        policy = document(self.root, "P.txt", "Document type: Policy\nWritten approval is required.")
+        with self.assertRaisesRegex(ValueError, "P:"):
+            reinvestigate(self.case, self.saved, [policy], self.output, Mock(return_value="[{}]"))
+        self.assertFalse(self.output.exists())
+
     def test_failed_investigation_leaves_no_partial_revision(self):
         failing = Mock(side_effect=[json.dumps([self.event]), RuntimeError("model unavailable")])
         with self.assertRaisesRegex(RuntimeError, "unavailable"):

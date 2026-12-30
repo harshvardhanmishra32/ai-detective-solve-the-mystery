@@ -4,7 +4,7 @@ from datetime import datetime
 from shutil import copyfile
 
 from evaluate_report import replay
-from extraction import extract_events, load_evidence, schema_for
+from extraction import extract_events, load_evidence, policy_only, schema_for
 from timeline import validate_timeline
 
 
@@ -56,10 +56,13 @@ def extend_timeline(case, previous, documents, added, generate):
     dated = list(previous["timeline"])
     undated = list(previous["undated"])
     reviews = list(previous.get("time_reviews", []))
+    policies = list(previous.get("policy_documents", []))
     for doc in added:
         events = extract_events(doc, generate, time_reviews=reviews)
         if not events:
-            raise ValueError(f"{doc.document_id}: No events returned")
+            if not policy_only(doc):
+                raise ValueError(f"{doc.document_id}: No events returned")
+            policies.append(doc.document_id)
         for event in events:
             (dated if event["when"] else undated).append(event)
 
@@ -72,5 +75,7 @@ def extend_timeline(case, previous, documents, added, generate):
     reviews.sort(key=source_order)
     timeline = dict(case_id=case.name, documents=list(order), timeline=dated, undated=undated,
                     time_reviews=reviews, issues=[])
+    if policies:
+        timeline["policy_documents"] = sorted(policies, key=order.__getitem__)
     validate_timeline(case, timeline)
     return timeline

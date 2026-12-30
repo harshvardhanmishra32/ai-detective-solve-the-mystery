@@ -5,6 +5,15 @@ from scope_checks import check_scope, incompatible, simultaneous_ids
 
 
 class ScopeTests(unittest.TestCase):
+    def test_disputed_line_cannot_establish_either_permission_decision(self):
+        index = SimpleNamespace(passages={"W:5": SimpleNamespace(text="Dial adjustment approved.")})
+        finding = dict(action="X:2", facts={}, fact_refs={})
+        conflicts = {"contradictions": [{"claim": dict(document_id="W", line_start=5)}]}
+        for value in (True, False):
+            decision = dict(authorized=value, decision_ref="W:5", refs=["W:5"])
+            check_scope(finding, decision, conflicts, {"timeline": []}, index, "Who adjusted the dial?", [])
+            self.assertIsNone(decision["authorized"])
+
     def test_compare_only_similar_identifiers(self):
         self.assertTrue(incompatible({"id-84"}, {"id-4"}))
         self.assertFalse(incompatible({"id-84"}, {"id-84", "id-4"}))

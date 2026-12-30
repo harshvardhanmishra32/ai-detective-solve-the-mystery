@@ -20,7 +20,7 @@ BM25 ranks original lines across the case. Hyphenated IDs and clock readings sta
 
 ### One investigation loop
 
-1. Validate the timeline and build a searchable index of original evidence lines. A named participant needs a literal match in a claim or observation. A device record alone does not identify its operator. Prefer observations and synchronized actions if any exist.
+1. Validate the timeline and build a searchable index of original evidence lines. A candidate must be named in an observation or in a claim that shares an exact second and a term beyond the name and clock with a machine record from another document. With no eligible candidate, the finding stays unknown. This can miss a valid account when the records lack precise timestamps.
 2. Connect lines by exact instants recorded to the second and identifiers that occur on at most four lines. BM25 retrieves additional passages. These connections suggest possible relationships. Co-occurrence does not prove causation.
 3. Ask Qwen for an actor paired with a source line ID and a verbatim action, or an explicit abstention. Python checks the JSON schema, the quote against the cited line, the name, competing candidates' question-term coverage and links to another document. The model can correct a quotation or reconsider a rejected candidate in at most three calls. An explicit abstention stops the loop.
 4. Extract the requested details from the action and its linked records. Ask Qwen a separate authorization question using retrieved policies and event evidence. Check source IDs, require literal text for string values and treat booleans as inferences.

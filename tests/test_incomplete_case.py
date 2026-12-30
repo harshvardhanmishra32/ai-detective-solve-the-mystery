@@ -46,6 +46,20 @@ class IncompleteCaseTests(unittest.TestCase):
             self.assertIsNone(report["permission"]["authorized"])
             self.assertGreater(report["conflicts"]["statements_checked"], 0)
 
+    def test_old_claim_only_report_needs_a_fresh_investigation(self):
+        with TemporaryDirectory() as root:
+            case, timeline, _ = incomplete_case(Path(root))
+            report = investigate(case, timeline, model("left SF-LT-027"))
+            # Older versions asked for an actor before checking witness statements.
+            report["model_responses"].insert(0, {
+                "actor_line": "Ira Sahai [E07:15]",
+                "decisive_quote": EvidenceLinks(case, timeline).lines["E07:15"].text,
+            })
+            generate = Mock()
+            with self.assertRaisesRegex(ValueError, "regenerate.*investigate.py"):
+                answer(case, report, "What did Ira say?", generate)
+            generate.assert_not_called()
+
     def test_repeating_an_unresolved_question_cannot_turn_a_quote_into_the_answer(self):
         with TemporaryDirectory() as root:
             case, timeline, _ = incomplete_case(Path(root))

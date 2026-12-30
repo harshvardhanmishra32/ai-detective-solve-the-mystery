@@ -18,7 +18,13 @@ def replay(case, saved):
         except StopIteration as exc:
             raise ValueError("Missing model response") from exc
 
-    rebuilt = investigate(case, saved["events"], generate)
+    try:
+        rebuilt = investigate(case, saved["events"], generate)
+    except ValueError as exc:
+        raise ValueError(
+            f"Cannot replay the saved investigation ({exc}). "
+            "Check the evidence and timeline, then regenerate the report with investigate.py."
+        ) from exc
     if any(True for _ in responses):
         raise ValueError("Unexpected extra model response")
     # Python dict equality treats False as 0 and True as 1. Preserve JSON types.

@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 
 from evidence_links import EvidenceLinks
+from follow_up import answer
 from investigate import investigate
 from proposals import candidates, propose_actor
 from tests.test_contradictions import fixture
@@ -44,6 +45,22 @@ class IncompleteCaseTests(unittest.TestCase):
             self.assertEqual(report["labels"]["finding"], "Unknown")
             self.assertIsNone(report["permission"]["authorized"])
             self.assertGreater(report["conflicts"]["statements_checked"], 0)
+
+    def test_repeating_an_unresolved_question_cannot_turn_a_quote_into_the_answer(self):
+        with TemporaryDirectory() as root:
+            case, timeline, _ = incomplete_case(Path(root))
+            report = investigate(case, timeline, model("left SF-LT-027"))
+            generate = Mock(return_value='{"choice":"source E01:9"}')
+            question = report["question"].lower().rstrip("?")
+            result = answer(case, report, question, generate)
+            self.assertEqual(result["label"], "Unknown")
+            self.assertEqual(result["citations"], {})
+            generate.assert_not_called()
+
+            generate.return_value = '{"choice":"source E07:15"}'
+            quote = answer(case, report, "What did Ira write at 18:06?", generate)
+            self.assertEqual(quote["label"], "Fact")
+            self.assertEqual(quote["answer"], quote["citations"]["E07:15"]["exact_quote"])
 
     def test_coincidence_is_not_corroboration(self):
         for source, kind, device, eligible in [

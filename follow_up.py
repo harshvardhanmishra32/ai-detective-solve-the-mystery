@@ -89,15 +89,19 @@ def lookup(index, question, clocks, disputed, generate):
 
 def answer(case, saved, question, generate):
     question = question.strip()
-    if not tokens(question):
+    words = tokens(question)
+    if not words:
         raise ValueError("Enter a follow-up question")
     report = replay(case, saved)
+    result = dict(case_id=report["case_id"], question=question, label="Unknown",
+                  answer="The available evidence does not establish this.", citations={})
+    # Repeating an unresolved investigation question must not bypass the actor checks.
+    if not report["finding"] and words == tokens(report["question"]):
+        return result
     index = EvidenceIndex(case)
     brief = json.loads((case / "question.json").read_text(encoding="utf-8"))
     disputed = {ref(c["claim"]) for c in report["conflicts"]["contradictions"]}
     choices = options(report, brief.get("details", {}), disputed)
-    result = dict(case_id=report["case_id"], question=question, label="Unknown",
-                  answer="The available evidence does not establish this.", citations={})
     clocks = set(re.findall(r"\b\d{1,2}:\d{2}(?::\d{2})?\b", question))
     requested = identifiers(question)
     if requested and not requested.issubset(index.df):

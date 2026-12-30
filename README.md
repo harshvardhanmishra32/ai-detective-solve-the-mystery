@@ -1,12 +1,18 @@
 # AI Detective — Solve the Mystery
 
-AI Detective explores how an AI system could reconstruct an incident from workplace records. A reviewer should be able to trace every conclusion to an exact quotation in the original document and see where the evidence leaves room for doubt.
+AI Detective is a Python command-line tool for investigating fictional workplace incidents. It builds a timeline from interviews, messages, camera notes and machine logs, then uses a local language model to propose what happened. The report links each finding to the original lines and flags questions the evidence leaves open.
 
 ## Quick start
 
-1. Follow the [local setup](#run-a-timeline).
-2. Run an investigation using the [Step 4 commands](#run-a-step-4-investigation).
-3. Follow the [Case 1 demo walkthrough](DEMO.md) for new evidence and follow-up questions.
+| Goal | Start here | Requires |
+|---|---|---|
+| Solve a case yourself | [Case 1](#case-1-the-last-entry-at-cedar-room) · [Case 2](#case-2-two-green-covers) · [Case 3](#case-3-the-ten-oclock-reminder) | A text viewer |
+| See how new evidence changes a finding | [Case 1 walkthrough](DEMO.md) · contains spoilers | A Markdown viewer |
+| Check the saved timeline and search the evidence | [Offline setup](#offline-setup) | Python 3.14 and `jsonschema` |
+| Run a live investigation | [Start Ollama](#start-ollama) → [Investigate](#run-a-step-4-investigation) | Local `qwen3:4b` |
+| Bring your own evidence | [New case format](#use-a-new-case) | UTF-8 text files and a question |
+
+See the [design](DESIGN.md) for the investigation process and the [benchmark](BENCHMARK.md) for measured results and known errors.
 
 ## Sample investigation reports
 
@@ -20,13 +26,22 @@ You can read these reports on GitHub without installing Ollama. Select a citatio
 
 ## Case 1 re-investigation with new evidence
 
-On 30 December 2026, the generalized engine ran twice with local Qwen3 4B. The first run used six documents and **incorrectly identified Ira Sahai**. Adding [Nalin’s interview](cases/case_01/evidence/E02_nalin_interview.txt) and the [CCTV notes](cases/case_01/evidence/E05_cctv_notes.txt) changed the finding to Nalin Vardhan and revealed two contradictions in his account.
+Start with the [six-document report](examples/case_01_reinvestigation/six_document_report.md). Decide what the badge log and messages establish before opening the [comparison](examples/case_01_reinvestigation/offline_comparison.txt) and [revised finding](examples/case_01_reinvestigation/revised_report.md#finding).
+
+<details>
+<summary>Spoilers · Compare the current walkthrough with the historical run</summary>
+
+In the [current walkthrough](DEMO.md), six documents leave the actor unresolved. Adding [Nalin’s interview](cases/case_01/evidence/E02_nalin_interview.txt) and the [CCTV notes](cases/case_01/evidence/E05_cctv_notes.txt) supports a finding of Nalin Vardhan and reveals two contradictions in his account.
+
+The historical samples below preserve a different starting point. On 30 December 2026 the earlier engine **incorrectly identified Ira Sahai** from the six documents. The revised finding was Nalin Vardhan.
 
 | Sample output | What to look for |
 |---|---|
 | [Original investigation report](examples/case_01_reinvestigation/original_report.md) | The first run relied on Ira’s chat message at `E07:15`. |
 | [Revised investigation report](examples/case_01_reinvestigation/revised_report.md) | The camera recorded Nalin leaving Cedar with a matching laptop at `E05:19`. |
 | [Before-and-after comparison](examples/case_01_reinvestigation/before_and_after.txt) | Compare the findings, confidence levels and citations, including the two statements challenged by the CCTV notes. |
+
+</details>
 
 ## Case 1: The Last Entry at Cedar Room
 
@@ -38,7 +53,7 @@ On 15 December 2026, staff at Sairon Fieldworks, a fictional survey company in L
 
 1. Start with the [incident report](cases/case_01/evidence/E01_incident_report.txt) to establish what went missing and when it was discovered.
 2. Use the [eight evidence documents](cases/case_01/evidence/) to build a timeline. Compare the three interviews with CCTV notes and access records. Check the team chat and email thread for equipment handovers and permissions.
-3. Read [DESIGN.md](DESIGN.md) for the proposed approach to tracking sources, extracting events, finding relevant passages and checking quotations.
+3. Read [DESIGN.md](DESIGN.md) for the investigation flow, source checks and limitations.
 4. [View the Case 1 sample timeline](examples/case_01_timeline.json) to review Qwen3 4B's output without installing Ollama. Compare each event with its quoted source line.
 5. Open [solution.json](cases/case_01/solution.json) last. It contains the reference answer, key clues, timeline and supporting quotations. Keeping it separate from the evidence lets reviewers reach their own conclusions before comparing findings.
 
@@ -60,25 +75,46 @@ Start with the [callback book](cases/case_03/evidence/E01_callback_book.txt). Us
 
 ## Run a timeline
 
-The commands below use Python 3.14 and [Ollama](https://ollama.com/download). Use your Python executable if it has a different name. From the repository root, create a virtual environment and install the JSON Schema validator.
+### Offline setup
+
+Run these commands in Bash or Zsh from the repository root. First create the environment and install the JSON Schema validator. If you already have the project environment, activate it with `source .venv/bin/activate`.
 
 ```sh
 python3.14 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v
 ```
 
-The tests use offline examples and simulated responses. For a live run, start Ollama locally. If the desktop app is already serving requests, skip this command. Otherwise, run it in a separate terminal.
+Once dependencies are installed, these checks work offline. The tests use examples and simulated responses. The evaluator checks a saved extraction against the Case 1 answer key.
+
+```sh
+python -m unittest discover -s tests -v
+python evaluate.py examples/case_01_timeline.json
+python retrieval.py cases/case_01 "Cedar BDG-104" --limit 3
+```
+
+Expect the test suite to finish with `OK`, the evaluator to match **6/6** required events and the search to print quoted lines with source IDs.
+
+### Start Ollama
+
+Install [Ollama](https://ollama.com/download) for live inference. If the desktop app is already serving requests, skip this command. Otherwise, run it in a separate terminal and leave it running.
 
 ```sh
 OLLAMA_NO_CLOUD=1 ollama serve
 ```
 
-In the project terminal, download the model once and run the extraction and evaluation separately.
+In the project terminal, download the model once. Check that `ollama list` includes `qwen3:4b`. For the [live demo](DEMO.md#live-demo), continue there once the model is ready.
 
 ```sh
 ollama pull qwen3:4b
+ollama list
+```
+
+### Extract and evaluate
+
+The following examples write to `runs/`, which Git ignores. Choose new filenames if you want to keep earlier results. Shell redirection with `>` replaces the named file even if the command fails.
+
+```sh
 mkdir -p runs
 python timeline.py cases/case_01 > runs/case_01.json
 python evaluate.py runs/case_01.json --case cases/case_01
@@ -183,7 +219,17 @@ The report marks source quotations as **Fact**, interpretations as **Inference**
 
 ### Use a new case
 
-Supply a folder containing `evidence/*.txt` with matching document IDs and a `question.json` such as the following.
+Here is a minimal example with two independent records of a dial adjustment. Save the following files as UTF-8 in a new folder under `runs/`.
+
+```text
+runs/dial/
+├── question.json
+└── evidence/
+    ├── E01_camera.txt
+    └── E02_relay.txt
+```
+
+**`question.json`**
 
 ```json
 {
@@ -193,6 +239,37 @@ Supply a folder containing `evidence/*.txt` with matching document IDs and a `qu
 ```
 
 Only `question` is required. Use optional `details` for named fields, with a description containing the word `boolean` for a yes/no answer. The fields `basis` and `permission` are reserved. No case type, interview or answer key is needed. Use the same folder path for extraction and investigation. For an ungraded case keep the predictions before reviewing any reference answer.
+
+**`evidence/E01_camera.txt`**
+
+```text
+Document ID: E01
+Document type: Camera observations
+Source: Control room camera
+Footage date: 2 March 2026 (IST)
+
+12:10:11 Jo Vale turned the dial at P3.
+```
+
+**`evidence/E02_relay.txt`**
+
+```text
+Document ID: E02
+Document type: Machine log
+Source: Relay controller
+Date: 2 March 2026 (IST)
+
+12:10:11 P3 recorded a setting change on relay RT-88.
+```
+
+The first line must give a unique document ID matching the filename up to the first underscore, or the full stem for a name like `E01.txt`. Use regular files. Keep each action on a separate line, including its clock reading where available. Document type helps identify witness accounts and standing rules. Source names help estimate independence.
+
+```sh
+python timeline.py runs/dial > runs/dial_timeline.json
+python investigate.py runs/dial runs/dial_timeline.json --markdown runs/dial_report.md > runs/dial_report.json
+```
+
+Open `runs/dial_report.md`. The matching time and station link Jo's action to the relay. These two records leave permission **Unknown**, so an investigation exit status of 2 is expected. A live model may also abstain on the actor or relay. Add the optional policy below before extraction, or use the [re-investigation workflow](DEMO.md#add-the-interview-and-cctv-notes) to introduce new evidence later.
 
 ### Standing rules
 
@@ -234,8 +311,15 @@ python benchmark.py cases/case_03 runs/case_03.json --save runs/trials_03
 
 Use a new directory for each `--save` or omit it to print just the summary. The benchmark grades predictions after all trials. It reports the actor separately from a pass on every available check. Errors and abstentions stay in the denominator. Without a key, scores are null. A minimal grading key is a `solution.json` containing `must_find.culprit`. The three authored cases include a fuller rubric.
 
+## Known limitations
+
+- **Evidence coverage.** A document can pass validation even if individual events were missed. Compare important actions, negations and estimates with their source lines.
+- **Meaning and permission.** A matching citation verifies the wording. Check who acted, which item was involved and whether the approval covered that action and recipient. A discrepancy alone cannot establish intent.
+- **Language and timing.** English wording and precise clocks drive many checks. Paraphrases, ambiguous names or incomplete times can leave a question unresolved.
+- **Evaluation.** The three cases informed development. Repeated investigations reuse a fixed extraction. The [benchmark](BENCHMARK.md) measures consistency on those inputs and leaves performance on unseen evidence open.
+
 ## Project status
 
-Steps 5.1–5.4 cover follow-up questions, re-investigation, regression checks and the [demo walkthrough](DEMO.md). The mentor’s unseen Case 4 and final review remain pending.
+The current review covers timestamp and document validation, permission checks, follow-up relevance, standing rules and the [demo walkthrough](DEMO.md). Fresh live regression and benchmark runs, the mentor’s unseen Case 4 and final review remain pending.
 
-The regression suite includes incomplete evidence, duplicate events, partial identifiers and modified reports. Run `python -m unittest discover -s tests -v` for offline tests. With local Ollama running, `python -m unittest tests.live_regression -v` exercises Case 1 re-investigation and a cited follow-up with Qwen. The [benchmark](BENCHMARK.md) records earlier five-run results on the three development cases. These cases cannot establish accuracy on unseen evidence.
+The [offline suite](#offline-setup) covers incomplete evidence, duplicate events, partial identifiers and modified reports. With local Ollama running, `python -m unittest tests.live_regression -v` exercises Case 1 re-investigation and a cited follow-up with Qwen.

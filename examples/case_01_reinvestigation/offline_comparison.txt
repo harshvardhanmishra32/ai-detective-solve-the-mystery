@@ -1,0 +1,18 @@
+Case 1 · Offline comparison at 8cb7fd1
+Six documents → eight documents
+
+Added evidence · E02, E05
+actor · Unknown → Nalin Vardhan
+  After · E01:9 E03:9 E05:19 E08:25
+action_line · Unknown → E05:19
+  After · E05:19
+confidence · Unknown → high
+  After · E01:9 E03:9 E05:19 E08:25
+authorized · Unknown → False
+  After · E01:13
+false_lead · Unknown → Rishit Mathur
+  After · E04:9 E05:13
+alternative_id · Unknown unchanged, supporting citations changed
+  After · E04:9
+New conflict · The recorded exit from office differs from the stated time by 11 min 35 s. [E02:13 E05:20]
+New conflict · The camera shows an exit and later entry at Cedar. [E02:17 E05:14 E05:18]

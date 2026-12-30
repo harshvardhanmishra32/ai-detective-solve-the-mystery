@@ -124,3 +124,29 @@ class ExtractionTests(unittest.TestCase):
                 extract_events(doc, Mock(return_value=response))
         with self.assertRaisesRegex(ValueError, "ambiguous"):
             check_event(Document("E05", "E05.txt", QUOTE + "\n" + QUOTE), EVENT)
+
+    def test_record_and_observation_require_the_quoted_clock(self):
+        for kind in ("record", "observation"):
+            for quote in ("No clock here.", "18:12:21 Entered.", "18:12 Entered.",
+                          "18:10:00 Entry scheduled for 18:12:20.", "Before 18:12:20."):
+                with self.subTest(kind=kind, quote=quote):
+                    event = dict(EVENT, kind=kind, exact_quote=quote)
+                    result = check_event(Document("A", "A.txt", quote), event)
+                    self.assertIsNone(result["when"])
+                    self.assertEqual(result["precision"], "unknown")
+
+    def test_iso_record_checks_date_seconds_and_offset(self):
+        quote = "2026-12-15T18:12:20+05:30,BDG-104,GRANTED"
+        doc = Document("A", "A.txt", quote)
+        event = dict(EVENT, kind="record", exact_quote=quote)
+        self.assertEqual(check_event(doc, event)["when"], event["when"])
+        for when in ("2026-12-16T18:12:20+05:30", "2026-12-15T18:12:00+05:30",
+                     "2026-12-15T18:12:20Z", "2026-12-15T05:30Z"):
+            with self.subTest(when=when):
+                self.assertIsNone(check_event(doc, event | {"when": when})["when"])
+
+    def test_clock_rows_use_footage_date_instead_of_review_date(self):
+        doc = load_evidence(CASE)[4]
+        for when in ("2026-12-16T18:12:20+05:30", "2026-12-15T18:12:20Z"):
+            with self.subTest(when=when):
+                self.assertIsNone(check_event(doc, EVENT | {"when": when})["when"])

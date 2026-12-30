@@ -54,7 +54,8 @@ def validate_timeline(case, report):
             if (raw["when"] is None) != (group == "undated"):
                 raise ValueError("Event in wrong time group")
             if check_event(documents[event["document_id"]], raw) != event:
-                raise ValueError("Saved citation metadata differs from the evidence")
+                raise ValueError(f"Saved time or citation metadata differs from the evidence at "
+                                 f"{event['document_id']}:{event['line_start']}")
             check_unique_event(event, seen)
     times = [datetime.fromisoformat(e["when"].replace("Z", "+00:00")) for e in report["timeline"]]
     if times != sorted(times):

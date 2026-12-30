@@ -31,19 +31,19 @@ class EvidenceUpdateTests(unittest.TestCase):
         self.addition = document(self.folder, "X1_note.txt", "A second note.")
 
     def test_reuse_prior_events_and_order_new_documents(self):
-        other = document(self.folder, "A1.txt", "An earlier record.")
+        other = document(self.folder, "A1.txt", "12:44:08 An earlier record.")
         original = deepcopy(self.saved)
         case, docs, added = snapshot(CASE, self.saved, [self.addition, other], self.folder)
         self.assertEqual([p.name for p in case.iterdir() if p.is_file()], ["question.json"])
         self.assertFalse((case / "solution.json").exists())
         generate = Mock(side_effect=[
-            json.dumps([event("2026-12-15T12:44:08Z", "An earlier record.")]),
+            json.dumps([event("2026-12-15T12:44:08Z", "12:44:08 An earlier record.")]),
             json.dumps([event(None, "A second note.", "unknown")]),
         ])
         updated = extend_timeline(case, self.saved["events"], docs, added, generate)
         self.assertEqual([call.args[1] for call in generate.call_args_list], [other.read_text(), self.addition.read_text()])
         quotes = [e["exact_quote"] for e in updated["timeline"]]
-        pos = quotes.index("An earlier record.")
+        pos = quotes.index("12:44:08 An earlier record.")
         self.assertTrue(quotes[pos + 1].startswith("18:14:08"))
         self.assertEqual(updated["undated"][-1]["document_id"], "X1")
         self.assertEqual(self.saved, original)

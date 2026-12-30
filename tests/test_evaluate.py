@@ -26,14 +26,18 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(len(rows), 6)
         self.assertEqual([ref for ref, _, hits in rows if hits], ["T17"])
 
-    def test_wrong_actor_time_precision_and_passage(self):
-        for change in ({"who": "Unknown"}, {"when": "2026-12-16T18:12:20+05:30"},
-                       {"precision": "approximate"},
-                       {"exact_quote": self.camera.text.splitlines()[18],
-                        "line_start": 19, "line_end": 19}):
+    def test_wrong_actor_and_precision(self):
+        for change in ({"who": "Unknown"}, {"precision": "approximate"}):
             with self.subTest(change=change):
                 rows = evaluate(CASE, self.report | {"timeline": [self.event | change]})
                 self.assertFalse(any(hits for _, _, hits in rows))
+
+    def test_wrong_date_or_clock_rejected_before_grading(self):
+        for change in ({"when": "2026-12-16T18:12:20+05:30"},
+                       {"exact_quote": self.camera.text.splitlines()[18],
+                        "line_start": 19, "line_end": 19}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "time"):
+                evaluate(CASE, self.report | {"timeline": [self.event | change]})
 
     def test_rejects_tampered_citation(self):
         self.event["line_start"] = 42
@@ -41,6 +45,8 @@ class EvaluationTests(unittest.TestCase):
             evaluate(CASE, self.report)
 
     def test_rejects_wrong_order(self):
-        self.report["timeline"].append(self.event | {"when": "2026-12-14T16:00+05:30"})
+        self.report["timeline"].append(self.event | {
+            "when": "2026-12-15T18:02:40+05:30", "exact_quote": self.camera.text.splitlines()[13],
+            "line_start": 14, "line_end": 14, "what": "Left Cedar"})
         with self.assertRaisesRegex(ValueError, "out of order"):
             evaluate(CASE, self.report)

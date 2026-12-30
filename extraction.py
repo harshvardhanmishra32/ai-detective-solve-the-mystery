@@ -4,7 +4,7 @@ import json
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -112,21 +112,45 @@ def schema_for(doc: Document) -> dict:
     return EVENT_SCHEMA | {"items": EVENT_SCHEMA["items"] | {"properties": properties}}
 
 
-def claim_time(quote, when, precision):
-    """Keep only a clock reading supported by the quoted claim itself."""
-    if when is None or precision == "unknown":
-        return None, "unknown"
-    clock = datetime.fromisoformat(when.replace("Z", "+00:00"))
-    # A mention of a meeting time does not date an action just before it.
-    token = clock.strftime("%H:%M")
-    leading_clock = re.match(r"^(\d{2}:\d{2})(?::(\d{2}))?\s", quote)
-    if leading_clock and (leading_clock[1] != token or int(leading_clock[2] or 0) != clock.second):
-        # A message may discuss a different event time. Do not guess which
-        # one the model intended as the time of the statement.
-        return None, "unknown"
-    matches = re.finditer(r"(?<![0-9+\-])" + token + r"(?::([0-9]{2}))?(?![0-9])", quote)
+CLOCK = re.compile(
+    r"(?<![\d:+-])(?:(?P<date>\d{4}-\d{2}-\d{2})[T ])?"
+    r"(?P<hm>\d{2}:\d{2})(?::(?P<seconds>\d{2}))?"
+    r"(?P<zone>Z|[+-]\d{2}:\d{2})?(?!\d|:\d)"
+)
+
+
+def matches_header(text, clock):
+    """Use a single explicit date for clock-led rows, never the review time."""
+    headers = re.findall(
+        r"^(?:#\s*)?(?:Date|Footage date|Footage reviewed):[ \t]*"
+        r"(\d{1,2} [A-Za-z]+ \d{4}|\d{4}-\d{2}-\d{2})(.*)$", text, re.M | re.I)
+    if len(headers) != 1:
+        return True
+    date, rest = headers[0]
+    if re.search(r"\bIST\b", rest, re.I) and clock.utcoffset() != timedelta(hours=5, minutes=30):
+        return False
+    if "-" in date:
+        return date == clock.date().isoformat()
+    day, month, year = date.split()
+    return (int(day) == clock.day and int(year) == clock.year
+            and month.lower() in (clock.strftime("%B").lower(), clock.strftime("%b").lower()))
+
+
+def supported_time(doc, quote, when, precision):
+    """Check the local clock, including date and UTC offset where supplied."""
+    clock = datetime.fromisoformat(when)
+    quote = quote.strip()
+    leading = CLOCK.match(quote)
+    # A row timestamp takes precedence over later times mentioned in its body.
+    matches = [leading] if leading else CLOCK.finditer(quote)
     for match in matches:
-        if int(match[1] or 0) != clock.second:
+        if match["hm"] != clock.strftime("%H:%M") or int(match["seconds"] or 0) != clock.second:
+            continue
+        if match["date"] and match["date"] != clock.date().isoformat():
+            continue
+        if match["zone"] and match["zone"].replace("Z", "+0000").replace(":", "") != clock.strftime("%z"):
+            continue
+        if leading and not match["date"] and not matches_header(doc.text, clock):
             continue
         prefix = quote[:match.start()].lower().rstrip()
         if re.search(r"\b(before|after|by)( the| a| an)?$", prefix):
@@ -148,10 +172,9 @@ def check_event(doc: Document, event: dict) -> dict:
         if not value.strip():
             raise ValueError(f"Invalid {key}")
 
-    if event["kind"] == "claim":
-        when, precision = claim_time(event["exact_quote"], event["when"], event["precision"])
-        event = event | {"when": when, "precision": precision}
-
+    # Retain the claim even if the model provided only one half of its time metadata.
+    if event["kind"] == "claim" and (event["when"] is None or event["precision"] == "unknown"):
+        event = event | {"when": None, "precision": "unknown"}
     when = event["when"]
     if when is None:
         if event["precision"] != "unknown":
@@ -159,7 +182,8 @@ def check_event(doc: Document, event: dict) -> dict:
     else:
         if event["precision"] not in ("stated", "approximate"):
             raise ValueError("Invalid time precision")
-        datetime.fromisoformat(when.replace("Z", "+00:00"))
+        when, precision = supported_time(doc, event["exact_quote"], when, event["precision"])
+        event = event | {"when": when, "precision": precision}
 
     quote = event["exact_quote"]
     position = doc.text.find(quote)

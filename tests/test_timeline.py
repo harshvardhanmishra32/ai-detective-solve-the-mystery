@@ -26,14 +26,16 @@ class TimelineTests(unittest.TestCase):
                 f"Document ID: A{number}\nNoise {number}.\nLater.", encoding="utf-8")
 
     def test_sort_offsets_preserve_estimates_and_conflicts(self):
-        later = event("2026-10-14T09:36Z", "Noise 1.", "approximate")
-        earlier = event("2026-10-14T15:00+05:30", "Noise 2.")
-        same = event("2026-10-14T09:36+00:00", "Later.")
+        (self.case / "evidence/A1.txt").write_text("Document ID: A1\nAbout 09:36 Noise 1.\nLater.")
+        (self.case / "evidence/A2.txt").write_text("Document ID: A2\n15:00 Noise 2.\n09:36 Later.")
+        later = event("2026-10-14T09:36Z", "About 09:36 Noise 1.")
+        earlier = event("2026-10-14T15:00+05:30", "15:00 Noise 2.")
+        same = event("2026-10-14T09:36+00:00", "09:36 Later.")
         unknown = event(None, "Later.", "unknown")
         generate = Mock(side_effect=[json.dumps([later, unknown]), json.dumps([earlier, same])])
         report = build_timeline(self.case, generate)
         self.assertEqual([e["exact_quote"] for e in report["timeline"]],
-                         ["Noise 2.", "Noise 1.", "Later."])
+                         ["15:00 Noise 2.", "About 09:36 Noise 1.", "09:36 Later."])
         self.assertEqual(report["timeline"][1]["precision"], "approximate")
         self.assertIsNone(report["undated"][0]["when"])
         self.assertEqual(report["issues"], [])
@@ -49,15 +51,31 @@ class TimelineTests(unittest.TestCase):
         self.assertIsNone(review["kept_when"])
 
     def test_bad_quote_does_not_hide_valid_records(self):
-        good = event("2026-10-14T10:30Z", "Noise 1.")
+        (self.case / "evidence/A1.txt").write_text("Document ID: A1\n10:30 Noise 1.")
+        good = event("2026-10-14T10:30Z", "10:30 Noise 1.")
         bad = event("2026-10-14T10:32Z", "Invented.")
         other = event(None, "Noise 2.", "unknown")
         generate = Mock(side_effect=[json.dumps([good, bad]), json.dumps([other])])
         report = build_timeline(self.case, generate)
-        self.assertEqual([e["exact_quote"] for e in report["timeline"]], ["Noise 1."])
+        self.assertEqual([e["exact_quote"] for e in report["timeline"]], ["10:30 Noise 1."])
         issue, = report["issues"]
         self.assertEqual((issue["document_id"], issue["index"]), ("A1", 1))
         self.assertIn("quote", issue["reason"])
+
+    def test_wrong_camera_time_is_audited_and_rejected_on_replay(self):
+        quote = "18:14:08 Camera observed an exit."
+        (self.case / "evidence/A1.txt").write_text("Document ID: A1\n" + quote)
+        wrong = event("2026-12-15T18:15:08+05:30", quote)
+        other = event(None, "Noise 2.", "unknown")
+        report = build_timeline(self.case, Mock(side_effect=map(json.dumps, [[wrong], [other]])))
+        self.assertEqual(report["timeline"], [])
+        review, = report["time_reviews"]
+        self.assertEqual(review["proposed_when"], wrong["when"])
+        self.assertIsNone(review["kept_when"])
+        validate_timeline(self.case, report)
+        report["timeline"].append(report["undated"].pop(0) | wrong)
+        with self.assertRaisesRegex(ValueError, "time"):
+            validate_timeline(self.case, report)
 
     def test_repeat_is_flagged_but_distinct_actions_on_one_line_survive(self):
         line = "At 10:30 Sam called. At 10:45 Jo answered."

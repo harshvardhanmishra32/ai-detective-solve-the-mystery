@@ -13,7 +13,9 @@ def check_details(links, claims):
         if not r or value is None:
             continue
         if isinstance(value, str):
-            if not value.strip() or value.casefold() not in links.lines[r].text.casefold():
+            # A fragment of a longer word or hyphenated ID is not a quoted detail.
+            pattern = r"(?<![\w-])" + re.escape(value.casefold()) + r"(?![\w-])"
+            if not value.strip() or not re.search(pattern, links.lines[r].text.casefold()):
                 continue
         values[key] = value
         refs[key] = r

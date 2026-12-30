@@ -94,6 +94,18 @@ class ReportTests(unittest.TestCase):
                 result = investigate(case, self.timeline, self.generate)
                 self.assertIs(result["permission"]["authorized"], expected)
 
+    def test_detail_must_match_whole_words_and_identifiers(self):
+        links = EvidenceLinks(CASE, self.timeline)
+        for partial in ("SF-LT-02", "LT-027", "027", "SF", "strip acros", "range strip"):
+            with self.subTest(partial=partial):
+                claims = {"asset": {"value": partial, "ref": "E01:9"}}
+                self.assertEqual(check_details(links, claims), ({}, {}))
+        claims = {"asset": {"value": "sf-lt-027", "ref": "E01:9"},
+                  "mark": {"value": "orange strip", "ref": "E01:9"}}
+        values, refs = check_details(links, claims)
+        self.assertEqual(values, {"asset": "sf-lt-027", "mark": "orange strip"})
+        self.assertEqual(refs, {"asset": "E01:9", "mark": "E01:9"})
+
     def test_unquoted_detail_and_negated_approval(self):
         links = EvidenceLinks(CASE, self.timeline)
         values, refs = check_details(links, {

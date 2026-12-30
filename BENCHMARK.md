@@ -1,8 +1,16 @@
 # Generalized investigation benchmark
 
-29 December 2026 · Ollama · qwen3:4b · temperature 0 · thinking off
+Historical live runs · 29 December 2026 · Ollama · qwen3:4b · temperature 0 · thinking off
 
 Each run started a fresh investigation with the same previously extracted timeline for that case. Qwen selected an actor, reviewed the requested details and permission, considered an alternative lead and classified witness statements. Python verified citations and graded the saved report against the separate answer key. Extraction was held fixed. The three cases were used during development.
+
+| Result | What was measured | Revision |
+|---|---|---|
+| [Current offline review](#step-63-offline-review-of-the-accuracy-follow-up) | Earlier responses checked against stricter permission rules | Verifier `f8e27aa` |
+| [Historical follow-up](#historical-accuracy-follow-up) | Five live investigations per case after changes to the investigation loop | Results recorded in `9c26a3b` |
+| [Earlier benchmark](#earlier-benchmark-before-the-accuracy-changes) | Five live investigations per case before those changes | Results recorded in `e502ca6` |
+
+The historical commits identify where the results were documented. The exact working tree and model digest used for those live runs were not recorded in this file.
 
 ## Step 6.3 offline review of the accuracy follow-up
 
@@ -64,4 +72,18 @@ The model granted permission in Cases 2 and 3 using approvals for different item
 
 These scores measure consistency on known evidence. The rubric includes timeline checks that reuse the same extraction in every run. Exact citation checks cannot establish that a conclusion follows from the evidence. The mentor's unseen case has yet to be tested.
 
-See the [benchmark instructions](README.md#repeat-live-investigations) for a fresh run with the current verifier.
+## Recording the next live benchmark
+
+Use the [benchmark commands](README.md#repeat-live-investigations) after preparing the timelines. Before starting, record the Git revision, any local changes, the Python and Ollama versions, and the installed model ID.
+
+```sh
+git rev-parse HEAD
+git status --short
+python --version
+ollama --version
+ollama list
+```
+
+Keep the exact timeline, public inputs, model tag and [request settings](llm_client.py) with the results. Give each case a new `--save` directory. Preserve the JSON summary printed to standard output as well as the individual trial files. Report the first actor proposal, final actor, missed checks, abstentions and errors across all five runs. A repeat with fresh extraction is a separate experiment.
+
+For an unseen case, keep the key outside the input folder and preserve the first predictions before grading. Without a key, the summary scores are `null`. When the reference becomes available, grade the saved predictions against the same public inputs with [evaluate_report.py](evaluate_report.py). Keep failed trials in the denominator.

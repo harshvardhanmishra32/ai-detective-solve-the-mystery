@@ -1,4 +1,25 @@
-# AI Detective: Proposed Design
+# AI Detective · Investigation design
+
+## From evidence to a report
+
+```mermaid
+flowchart TD
+    E["Evidence files"] --> T["Extract and validate events"]
+    E --> I["Index original lines"]
+    T --> A["Investigate with local Qwen"]
+    I --> A
+    Q["Public question"] --> A
+    A --> R["Verify proposals and build a cited report"]
+    R --> F["Replay report for follow-up questions"]
+    R --> U["Replay report and add new evidence to a copy"]
+    U --> N["Extract additions and merge verified events"]
+    U --> I
+    N --> A
+    R --> G["Grade saved predictions offline"]
+    K["Separate answer key"] --> G
+```
+
+Start with the [demo](DEMO.md) to trace one finding. The [investigator](investigate.py) saves the timeline and model choices needed for replay in the JSON report. The Markdown report is the reading copy.
 
 ## What reaches the model
 
@@ -8,7 +29,7 @@ Python reads UTF-8 text files in the case's `evidence/` folder. It checks each d
 
 Ollama receives one document at a time and returns a JSON array with one object per event. Each event has `who`, `what`, `where`, `when` and `exact_quote`, plus the evidence type and time precision. All sources use one schema. A reminder for credential records asks the model to identify the badge. A denial stays a claim. A badge grant records use of a credential. Identifying the person at the door requires other evidence.
 
-The schema limits quotes to complete lines from that document. Python checks fields and times, verifies each quote in the original and attaches its source ID, filename and line range. Missing or ambiguous quotes go back for review. A matching quote confirms the wording. I would still check whether it supports the interpretation.
+The schema limits quotes to complete lines from that document. Python checks fields and times, verifies each quote in the original and attaches its source ID, filename and line range. Missing or ambiguous quotes go back for review. A matching quote confirms the wording. A reviewer still needs to check whether it supports the interpretation.
 
 Python sorts dated events by time with their UTC offsets, keeps estimates marked and lists undated events separately. It omits interview and review timestamps from the model input to avoid confusing them with incident times.
 
@@ -50,10 +71,21 @@ A **Fact** quotes a record or identifies its source. A witness's words establish
 
 Confidence is high for a direct observation with supporting sources, medium for indirect attribution and low for weak links. Repeated source names count once. Source names only approximate independence. The evaluator replays the model's saved choices and compares individual findings with `must_find`. It cannot verify the reasoning solely from matching IDs.
 
-### Follow-up questions about contradictions
+## Replay and follow-up questions
 
-[Follow-up](follow_up.py) first replays the report. For a contradiction it compares the model's choice with the disputed sentences and conflict types, using recognized names and requested times to narrow the matches. Scoring the individual sentence keeps separate disputes on a single witness line distinct. A unique best match must agree with the model choice. An ambiguous or mismatched answer returns **Unknown** without citations. A supported answer cites the account and the counter-evidence together. The check relies on English terms and can miss paraphrases.
+[Replay](evaluate_report.py) rebuilds the investigation from its saved events and recorded responses against the current evidence. Missing or extra responses and differences in the rebuilt report stop the operation. The comparison ignores the optional model tag. Replay checks consistency with the current verifier and does not repeat event extraction.
 
-### Testing a new case
+After replay, [follow_up.py](follow_up.py) offers the model a choice of cited findings, a source lookup or abstention. A finding returns **Inference** with its supporting passages. A lookup returns **Fact** with a single original line and excludes disputed witness lines. Requested identifiers must appear in the selected evidence. If no answer survives, the result is **Unknown** with no citations.
+
+For a contradiction, Python compares the model's choice with the disputed sentences and conflict types, using recognized names and requested times to narrow the matches. Scoring the individual sentence keeps separate disputes on a single witness line distinct. A unique best match must agree with the model choice. A supported answer cites the account and the counter-evidence together. The check relies on English terms and can miss paraphrases.
+
+## Re-investigation with new evidence
+
+1. [Stage a copy](evidence_update.py) of the public question and existing evidence. Replay the saved investigation against that copy before making new model calls.
+2. Check the added text files for duplicate names, IDs and repeated content. Extract only the additions. Merge their events with the verified timeline, keeping the original offsets and document order for ties.
+3. [Run the investigation again](reinvestigate.py) against the expanded case and replay the new report. [Compare](investigation_changes.py) the conclusions, citations and conflicts. A new source can change the supporting evidence even if the answer stays the same.
+4. Publish the revised case, timeline, reports and comparison in a fresh directory after validation succeeds. Use the revised case and its own JSON report together for subsequent questions or revisions. The original inputs remain available.
+
+## Testing a new case
 
 Freeze the engine before reading the held-out case. Run the same timeline and investigation commands using only the public question and evidence. Keep the first predictions before opening any answer key. Run five fresh investigations with fixed model settings on the same saved timeline, count unresolved answers and failures, and report both actor and full-check results. Repeating this experiment measures consistency conditional on extraction. Evidence coverage, interpretation and held-out performance need separate review.

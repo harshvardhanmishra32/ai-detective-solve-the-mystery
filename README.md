@@ -102,7 +102,7 @@ python evaluate.py runs/case_03.json --case cases/case_03
 - `time_reviews` shows the proposed and retained times when Python changes the precision or withholds an unsupported time for a claim, observation or machine record. For example, if the camera line says `18:14:08` and the model proposes `18:15:08`, the event goes into `undated` and the review records both values.
 - `issues` identifies rejected records or documents that need review. The timeline command exits with status 2 for a partial result. Status 1 indicates a failed run.
 
-Each evidence document needs at least one dated or undated event for investigation. The timeline evaluator can also read partial results with an explicit issue for each missing document. If validation flags a saved time or a missing document, check the source and regenerate the timeline with `timeline.py` before running a fresh investigation.
+Each evidence document needs at least one dated or undated event for investigation, except for [standing rules](#standing-rules) listed in `policy_documents`. The timeline evaluator can also read partial results with an explicit issue for each missing document. If validation flags a saved time or a missing document, check the source and regenerate the timeline with `timeline.py` before running a fresh investigation.
 
 The schema restricts quotations to eligible lines in the current document. It excludes common metadata labels, greetings and interviewer prompts. This approach works best for short files with one statement per line. The model can still combine several actions in a long paragraph.
 
@@ -193,6 +193,20 @@ Supply a folder containing `evidence/*.txt` with matching document IDs and a `qu
 ```
 
 Only `question` is required. Use optional `details` for named fields, with a description containing the word `boolean` for a yes/no answer. The fields `basis` and `permission` are reserved. No case type, interview or answer key is needed. Use the same folder path for extraction and investigation. For an ungraded case keep the predictions before reviewing any reference answer.
+
+### Standing rules
+
+For a file containing only standing rules, use a descriptive type header and one rule per line. For example, `evidence/P01_dial.txt` could contain the following.
+
+```text
+Document ID: P01
+Document type: Operating policy
+Operators must obtain written approval before changing the dial.
+```
+
+If extraction returns `[]` for this file, the timeline lists `P01` in `policy_documents`. The original rule remains searchable and can be cited during investigation, follow-up and later revisions. A requirement for approval alone leaves the actual permission decision open.
+
+Python checks the header and each sentence for English rule wording. Unrecognized wording, mixed records and malformed responses may need review. If the output contains `No events returned`, check the document type and source before rerunning extraction.
 
 ### Grade a report offline
 

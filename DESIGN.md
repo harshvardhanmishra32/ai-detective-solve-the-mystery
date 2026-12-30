@@ -14,7 +14,9 @@ Python sorts dated events by time with their UTC offsets, keeps estimates marked
 
 Every dated event needs a matching clock reading in the quoted line. A timestamp at the start of a row takes precedence over later times mentioned in the text. Python checks the local clock, including seconds, and any date and offset in the ISO timestamp. For rows beginning with a clock alone, it also checks a single recognized `Date`, `Footage date` or `Footage reviewed` header and treats IST as UTC+05:30. Without that context a clock alone cannot establish the date or offset.
 
-Fresh extraction keeps an event with an unsupported time as undated and logs the change in `time_reviews`. Replay rejects a saved timestamp that fails the same check. It also rechecks complete source lines. An investigation requires at least one event per document across the dated and undated groups. This catches the loss of an entire document's events. Individual omissions within a document still need separate review.
+Fresh extraction keeps an event with an unsupported time as undated and logs the change in `time_reviews`. Replay rejects a saved timestamp that fails the same check. It also rechecks complete source lines. An investigation requires at least one dated or undated event per document, with the standing rules exception below. Individual omissions within a document still need separate review.
+
+A valid empty extraction can identify a document as containing only standing rules. [Python](extraction.py) checks for a single document type ending in policy, rules, instructions, procedure, guidelines or a recognized variant. It requires eligible text, rule wording in every sentence and no sentence beginning with a clock. This heuristic can miss a rule or misread an account. The timeline records qualifying IDs in `policy_documents`. [Validation](timeline.py) rechecks each ID against the current source and rejects duplicates, unknown IDs and overlap with events or issues. [Re-investigation](evidence_update.py) carries these IDs forward and applies the same check to new evidence.
 
 ## Finding and comparing evidence
 
@@ -47,6 +49,10 @@ The [verifier](evidence_trail.py) checks the selected decision line for relevant
 A **Fact** quotes a record or identifies its source. A witness's words establish what the account says. **Inference** marks attribution, authorization, summaries of actions, conflicts, confidence and other interpretations. **Unknown** marks unresolved questions, including intent. The JSON report keeps labels, source lines, model responses and rejection reasons for inspection. The Markdown version links statements to those sources.
 
 Confidence is high for a direct observation with supporting sources, medium for indirect attribution and low for weak links. Repeated source names count once. Source names only approximate independence. The evaluator replays the model's saved choices and compares individual findings with `must_find`. It cannot verify the reasoning solely from matching IDs.
+
+### Follow-up questions about contradictions
+
+[Follow-up](follow_up.py) first replays the report. For a contradiction it compares the model's choice with the disputed sentences and conflict types, using recognized names and requested times to narrow the matches. Scoring the individual sentence keeps separate disputes on a single witness line distinct. A unique best match must agree with the model choice. An ambiguous or mismatched answer returns **Unknown** without citations. A supported answer cites the account and the counter-evidence together. The check relies on English terms and can miss paraphrases.
 
 ### Testing a new case
 

@@ -35,7 +35,7 @@ Open `runs/demo_revision/report.md` and `runs/demo_revision/changes.txt`. Compar
 python follow_up.py runs/demo_revision/cases/case_01 runs/demo_revision/report.json "What contradicted Nalin's claim that he did not return?"
 ```
 
-The expected answer connects the interview with the CCTV lines. Review the quotations and the inference label.
+Look for **Inference** with the denial at `E02:17`, the earlier exit at `E05:14` and the later entry at `E05:18`. The separate dispute about leaving the office answers a different question. If the model selects that dispute, the follow-up returns **Unknown** with exit status 2. Review the revised report's conflicting accounts.
 
 ## Close the demo
 

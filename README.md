@@ -2,6 +2,12 @@
 
 AI Detective explores how an AI system could reconstruct an incident from workplace records. A reviewer should be able to trace every conclusion to an exact quotation in the original document and see where the evidence leaves room for doubt.
 
+## Quick start
+
+1. Follow the [local setup](#run-a-timeline).
+2. Run an investigation using the [Step 4 commands](#run-a-step-4-investigation).
+3. Follow the [Case 1 demo walkthrough](DEMO.md) for new evidence and follow-up questions.
+
 ## Sample investigation reports
 
 **Spoilers ahead.** These historical reports came from the earlier case-specific solver on 28 December 2026. To solve the cases yourself, start with the evidence below.
@@ -214,4 +220,6 @@ Use a new directory for each `--save` or omit it to print just the summary. The 
 
 ## Project status
 
-The generalized investigation engine is under review. The mentor's unseen case is pending. Step 5 covers follow-up questions, new evidence, final testing, documentation and the demo.
+Steps 5.1–5.4 cover follow-up questions, re-investigation, regression checks and the [demo walkthrough](DEMO.md). The mentor’s unseen Case 4 and final review remain pending.
+
+The regression suite includes incomplete evidence, duplicate events, partial identifiers and modified reports. Run `python -m unittest discover -s tests -v` for offline tests. With local Ollama running, `python -m unittest tests.live_regression -v` exercises Case 1 re-investigation and a cited follow-up with Qwen. The [benchmark](BENCHMARK.md) records earlier five-run results on the three development cases. These cases cannot establish accuracy on unseen evidence.

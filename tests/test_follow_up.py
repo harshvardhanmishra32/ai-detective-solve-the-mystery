@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 
-from follow_up import answer, display
+from follow_up import answer, display, matching_conflict
 from investigate import investigate
 from tests.test_investigation import CASE, ROOT, model
 
@@ -46,6 +46,49 @@ class FollowUpTests(unittest.TestCase):
         result = self.ask("What contradicts the denial of a return?", "contradiction 2")
         self.assertEqual(result["label"], "Inference")
         self.assertEqual(set(result["citations"]), {"E02:17", "E05:14", "E05:18"})
+
+    def test_return_question_rejects_departure_and_unrelated_choices(self):
+        question = "What contradicted Nalin's claim that he did not return?"
+        for choice in ("contradiction 1", "authorization", "responsible person", "search"):
+            with self.subTest(choice=choice):
+                result = self.ask(question, choice)
+                self.assertEqual(result["label"], "Unknown")
+                self.assertEqual(result["citations"], {})
+                self.generate.assert_called_once()
+        result = self.ask(question, "contradiction 2")
+        self.assertEqual(set(result["citations"]), {"E02:17", "E05:14", "E05:18"})
+
+    def test_departure_question_requires_the_right_dispute_and_time(self):
+        for question in ("What contradicts Nalin's stated office departure time?",
+                         "What contradicts Nalin's claim that he left at 18:05?"):
+            with self.subTest(question=question):
+                self.assertEqual(self.ask(question, "contradiction 2")["label"], "Unknown")
+                result = self.ask(question, "contradiction 1")
+                self.assertEqual(set(result["citations"]), {"E02:13", "E05:20"})
+        result = self.ask("What contradicts Nalin's departure at 19:00?", "contradiction 1")
+        self.assertEqual(result["label"], "Unknown")
+        result = self.ask("What contradicts Nalin's return at 18:05?", "contradiction 1")
+        self.assertEqual(result["label"], "Unknown")
+
+    def test_wrong_witness_ambiguous_or_irrelevant_dispute_abstains(self):
+        for question in ("What contradicts Ira's denial of a return?",
+                         "What contradicted Nalin's claim?", "What was Nalin's motive?",
+                         "Was the removal authorized?"):
+            with self.subTest(question=question):
+                result = self.ask(question, "contradiction 2")
+                self.assertEqual(result["label"], "Unknown")
+                self.assertEqual(result["citations"], {})
+
+    def test_two_disputed_statements_on_one_line_are_distinct(self):
+        claim = {"exact_quote": "Kai: I went first. The parcel went to reception."}
+        disputes = [
+            dict(type="relative_order", statement="I went first.", claim=claim, counter_evidence=[]),
+            dict(type="destination", statement="The parcel went to reception.", claim=claim, counter_evidence=[]),
+        ]
+        report = {"people": {"Kai": {"conflicts": [1, 2]}}, "conflicts": {"contradictions": disputes}}
+        self.assertEqual(matching_conflict(report, "What contradicts Kai's claim about reception?", set()),
+                         "contradiction 2")
+        self.assertIsNone(matching_conflict(report, "What conflicts with what Kai said?", set()))
 
     def test_unknown_does_not_invent_a_source(self):
         result = self.ask("What was the motive?", "unknown")

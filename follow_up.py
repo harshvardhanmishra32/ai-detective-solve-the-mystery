@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from evaluate_report import replay
-from evidence_links import identifiers
+from evidence_links import identifiers, terms
 from llm_client import Ollama
 from proposals import request
 from retrieval import EvidenceIndex, tokens
@@ -19,7 +19,7 @@ Answer ONLY the last question, not the investigation question. Prefer a matching
 a contradiction. A "where" question asks for a location or destination. Authorization is only
 relevant when asked about permission.
 Choose search for an observation or quotation that needs a source lookup.
-A contradiction needs both the account and the counter-evidence.
+A contradiction must match the witness and the disputed statement. Include both sides.
 Use unknown if a detail is absent, only loosely related or speculative. Never guess intent."""
 
 
@@ -60,11 +60,42 @@ def options(report, descriptions, disputed):
     if lead:
         add("false lead", f"{lead['who']} · {lead['explanation']}", [lead["clue"], *lead["refs"]])
     for i, clash in enumerate(report["conflicts"]["contradictions"], 1):
+        speaker = clash["claim"]["exact_quote"].partition(": ")[0]
+        topic = clash["type"].replace("_", " ")
         add(f"contradiction {i}", f'{clash["reason"]} This conflicts with the statement “{clash["statement"]}”',
             [ref(clash["claim"]), *map(ref, clash["counter_evidence"])],
-            hint=f'“{clash["statement"]}” — {clash["reason"]}')
+            hint=f'{speaker} ({topic}) “{clash["statement"]}” — {clash["reason"]}')
 
     return choices
+
+
+def matching_conflict(report, question, clocks):
+    """Require a unique topic match. One witness line can contain several disputes."""
+    words = set(tokens(question))
+    query = terms(question) - terms("claim statement denial not never about said evidence contradict contradiction conflict")
+    query -= clocks
+    if re.search(r"\b(?:go back|re-?enter(?:ed|ing)?)\b", question, re.I):
+        query.add("return")
+    named = []
+    for name, person in report["people"].items():
+        if set(tokens(name)) & words:
+            named.append(person["conflicts"])
+        query -= terms(name)
+    scores = {}
+    for i, clash in enumerate(report["conflicts"]["contradictions"], 1):
+        if named and not any(i in conflicts for conflicts in named):
+            continue
+        topic = clash["type"].replace("_", " ")
+        text = f'{topic} {clash["statement"]}'
+        records = "\n".join([clash["statement"], *(p["exact_quote"] for p in clash["counter_evidence"])])
+        if not all(re.search(r"(?<!\d)" + clock + r"\b", records) for clock in clocks):
+            continue
+        overlap = query & terms(text) if query else clocks
+        if overlap:
+            scores[f"contradiction {i}"] = len(overlap)
+    best = max(scores.values(), default=0)
+    winners = [key for key, score in scores.items() if score == best]
+    return winners[0] if len(winners) == 1 else None
 
 
 def lookup(index, question, clocks, disputed, generate):
@@ -106,14 +137,18 @@ def answer(case, saved, question, generate):
     requested = identifiers(question)
     if requested and not requested.issubset(index.df):
         return result
+    asks_conflict = re.search(r"\b(?:contradict|conflict|refut|disprov)\w*\b", question, re.I)
     picked = "search"
-    if choices and not clocks:
+    if choices and (not clocks or asks_conflict):
         rows = [f"Investigation question: {report['question']}"]
         for key, option in choices.items():
             rows.append(f"[{key}] {option['hint']}")
         rows.append(f"Follow-up question: {question}")
         picked = request(generate, INSTRUCTIONS, "\n".join(rows),
                          {"choice": {"enum": [*choices, "search", "unknown"]}})["choice"]
+    if asks_conflict or picked.startswith("contradiction "):
+        if picked != matching_conflict(report, question, clocks):
+            return result
     if picked == "search":
         passage = lookup(index, question, clocks, disputed, generate)
         if passage is None or not requested.issubset(tokens(passage.text)):

@@ -141,3 +141,55 @@ class TimelineTests(unittest.TestCase):
         report["undated"][0]["exact_quote"] = "Noise"
         with self.assertRaisesRegex(ValueError, "complete source line"):
             validate_timeline(self.case, report)
+
+    def test_standing_rules_remain_searchable_without_inventing_events(self):
+        rule = "Operators must obtain written approval before changing the dial."
+        (self.case / "evidence/A1.txt").write_text("Document ID: A1\nDocument type: Policy\n" + rule)
+        other = event(None, "Noise 2.", "unknown")
+        report = build_timeline(self.case, Mock(side_effect=["[]", json.dumps([other])]))
+        self.assertEqual(report["issues"], [])
+        self.assertEqual(report["policy_documents"], ["A1"])
+        self.assertEqual(report["timeline"], [])
+        self.assertEqual([e["document_id"] for e in report["undated"]], ["A2"])
+        links = EvidenceLinks(self.case, report)
+        self.assertEqual(links.lines["A1:3"].text, rule)
+        self.assertFalse(links.anchors)
+        for invalid in ([], ["A1", "A1"], ["A1", "A2"], ["A1", "X"], "A1"):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                validate_timeline(self.case, report | {"policy_documents": invalid})
+
+    def test_policy_exception_never_hides_an_extraction_error_or_mixed_document(self):
+        rule = "Operators must obtain approval."
+        for kind, text, reply in [
+            ("Policy", rule, "not JSON"),
+            ("Standing instructions", rule, "[{}]"),
+            ("Policy", "", "[]"),
+            ("Policy", rule + "\n12:00 Jo obtained approval.", "[]"),
+            ("Policy", rule + "\nJo adjusted the dial.", "[]"),
+            ("Policy", rule + "\nOnly Jo returned at 12:00.", "[]"),
+            ("Policy", rule + "\nOnly Jo returned.", "[]"),
+            ("Incident report", rule, "[]"),
+            ("CCTV notes", "12:00 Jo changed settings.", "[]"),
+        ]:
+            with self.subTest(kind=kind, text=text, reply=reply):
+                path = self.case / "evidence/A1.txt"
+                path.write_text(f"Document ID: A1\nDocument type: {kind}\n{text}")
+                other = event(None, "Noise 2.", "unknown")
+                def generate(instructions, body, schema):
+                    return reply if "Document ID: A1" in body else json.dumps([other])
+
+                report = build_timeline(self.case, generate)
+                self.assertEqual([i["document_id"] for i in report["issues"]], ["A1"])
+                self.assertFalse(report.get("policy_documents"))
+                with self.assertRaises(ValueError):
+                    validate_timeline(self.case, report | {"policy_documents": ["A1"]})
+
+    def test_saved_policy_exemption_is_rechecked_against_current_source(self):
+        path = self.case / "evidence/A1.txt"
+        path.write_text("Document ID: A1\nDocument type: Standing instructions\nEvery shift requires approval.")
+        other = event(None, "Noise 2.", "unknown")
+        report = build_timeline(self.case, Mock(side_effect=["[]", json.dumps([other])]))
+        self.assertEqual(report["issues"], [])
+        path.write_text(path.read_text() + "\n09:07 Jo signed in.")
+        with self.assertRaisesRegex(ValueError, "A1"):
+            validate_timeline(self.case, report)

@@ -6,12 +6,14 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from extraction import PROPERTIES, check_event, check_unique_event, eligible_lines, extract_events, load_evidence
+from extraction import (PROPERTIES, check_event, check_unique_event, eligible_lines,
+                        extract_events, load_evidence, policy_only)
 from llm_client import Ollama
 
 
 def build_timeline(case, generate):
     dated, undated, issues, time_reviews = [], [], [], []
+    policies = []
     documents = load_evidence(case)
     for doc in documents:
         print(f"Reading {doc.filename}", file=sys.stderr)
@@ -22,7 +24,10 @@ def build_timeline(case, generate):
             issues.append({"document_id": doc.document_id, "reason": str(exc)})
             continue
         if not events and len(issues) == before:
-            issues.append({"document_id": doc.document_id, "reason": "No events returned"})
+            if policy_only(doc):
+                policies.append(doc.document_id)
+            else:
+                issues.append({"document_id": doc.document_id, "reason": "No events returned"})
         for event in events:
             if event["when"] is None:
                 undated.append(event)
@@ -31,7 +36,7 @@ def build_timeline(case, generate):
 
     # Sort instants across time zones. Preserve document order for equal times.
     dated.sort(key=lambda item: datetime.fromisoformat(item["when"].replace("Z", "+00:00")))
-    return {
+    report = {
         "case_id": case.name,
         "documents": [doc.document_id for doc in documents],
         "timeline": dated,
@@ -39,6 +44,9 @@ def build_timeline(case, generate):
         "issues": issues,
         "time_reviews": time_reviews,
     }
+    if policies:
+        report["policy_documents"] = policies
+    return report
 
 
 def validate_timeline(case, report):
@@ -70,6 +78,13 @@ def validate_timeline(case, report):
                 raise ValueError(f"Expected a complete source line in {source}")
             check_unique_event(event, seen)
             missing.discard(source)
+    policies = report.get("policy_documents", [])
+    if not isinstance(policies, list):
+        raise ValueError("Expected a list of policy document IDs")
+    for source in policies:
+        if not isinstance(source, str) or source not in missing or not policy_only(documents[source]):
+            raise ValueError(f"Invalid policy-only document: {source}")
+        missing.remove(source)
     if missing:
         raise ValueError("No events or extraction issues for: " + ", ".join(sorted(missing)))
     times = [datetime.fromisoformat(e["when"].replace("Z", "+00:00")) for e in report["timeline"]]

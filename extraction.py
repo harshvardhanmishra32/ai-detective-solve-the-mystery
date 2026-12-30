@@ -124,6 +124,22 @@ CLOCK = re.compile(
 )
 
 
+def policy_only(doc: Document) -> bool:
+    """Allow an empty extraction only for explicitly labelled standing rules."""
+    kinds = re.findall(r"^#?[ \t]*Document type:[ \t]*(.+)$", doc.text, re.I | re.M)
+    if len(kinds) != 1 or not re.search(
+            r"\b(policy|policies|rules|instructions|procedures?|guidelines?)$", kinds[0].strip(), re.I):
+        return False
+    lines = eligible_lines(doc)
+    rule = re.compile(r"\b(must|shall|may|requires?|required|needs?|unless|prohibited|"
+                      r"permitted|allowed|forbidden|do not)\b|^(keep|obtain|ensure|never)\b", re.I)
+    for line in lines:
+        for sentence in re.split(r"(?<=[.!?])\s+", line.strip()):
+            if CLOCK.match(sentence) or not rule.search(sentence):
+                return False
+    return bool(lines)
+
+
 def matches_header(text, clock):
     """Use a single explicit date for clock-led rows, never the review time."""
     headers = re.findall(

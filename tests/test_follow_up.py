@@ -69,6 +69,17 @@ class FollowUpTests(unittest.TestCase):
             answer(self.case, self.report, "When did it happen?", generate)
         generate.assert_not_called()
 
+    def test_numeric_zero_cannot_replace_a_boolean_in_a_saved_report(self):
+        self.assertIs(self.report["permission"]["authorized"], False)
+        self.report["permission"]["authorized"] = 0
+        with self.assertRaisesRegex(ValueError, "differs"):
+            self.ask("Was this authorized?", "authorization")
+        self.generate.assert_not_called()
+
+    def test_replay_ignores_json_object_key_order(self):
+        self.report = json.loads(json.dumps(self.report, sort_keys=True))
+        self.assertEqual(self.ask("Was this authorized?", "authorization")["label"], "Inference")
+
     def test_blank_question_rejected(self):
         with self.assertRaisesRegex(ValueError, "question"):
             self.ask("   ", "unknown")

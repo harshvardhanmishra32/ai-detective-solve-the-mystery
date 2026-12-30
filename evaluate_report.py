@@ -21,7 +21,10 @@ def replay(case, saved):
     rebuilt = investigate(case, saved["events"], generate)
     if any(True for _ in responses):
         raise ValueError("Unexpected extra model response")
-    if rebuilt != {k: v for k, v in saved.items() if k != "model"}:
+    # Python dict equality treats False as 0 and True as 1. Preserve JSON types.
+    expected = {k: v for k, v in saved.items() if k != "model"}
+    if (json.dumps(rebuilt, sort_keys=True, allow_nan=False)
+            != json.dumps(expected, sort_keys=True, allow_nan=False)):
         raise ValueError("Report differs from a replay using current evidence and saved responses")
     return rebuilt
 

@@ -25,15 +25,31 @@ def request(generate, prompt, text, fields):
     return result
 
 
+def supported_claim(links, ref, person):
+    """A matching clock alone cannot tie a statement to a machine record."""
+    source = links.lines[ref]
+    shared = {t for t in terms(source.text) - terms(person) if ":" not in t}
+    for group in links.moments.values():
+        if ref not in group:
+            continue
+        for other in group:
+            line = links.lines[other]
+            if (line.document_id != source.document_id
+                    and any(e["kind"] == "record" for e in links.events[other])
+                    and shared & terms(line.text)):
+                return True
+    return False
+
+
 def candidates(links, question):
     ranked = links.options(question)
     strong = {}
     for key in ranked:
-        _, r = links.anchors[key]
+        person, r = links.anchors[key]
         if (any(e["kind"] == "observation" for e in links.events[r])
-                or any(r in group and len(group) > 1 for group in links.moments.values())):
+                or supported_claim(links, r, person)):
             strong[key] = ranked[key]
-    return strong or ranked
+    return strong
 
 
 def check_choice(links, question, options, choice):
@@ -62,6 +78,8 @@ def check_choice(links, question, options, choice):
 
 def propose_actor(links, question, generate, attempts=3):
     options = candidates(links, question)
+    if not options and links.anchors:
+        return None, ["No observation or claim supported by a separate timed record."]
     options = dict(sorted(options.items(), key=lambda item: links.anchors[item[0]][1]))
     original = options.copy()
     errors = []

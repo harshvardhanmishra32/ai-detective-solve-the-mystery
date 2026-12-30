@@ -69,6 +69,17 @@ class RevisionTests(unittest.TestCase):
         self.assertIsNone(replay(case, prior)["permission"]["authorized"])
         self.assertFalse((case / "evidence/P.txt").exists())
 
+    def test_duplicate_event_in_final_document_aborts_entire_batch(self):
+        note = document(self.root, "Z.txt", "The dial was checked.")
+        event = self.event | dict(exact_quote="The dial was checked.", kind="claim",
+                                  when=None, precision="unknown", who=None, what="Checked dial")
+        generate = Mock(side_effect=[json.dumps([self.event]), json.dumps([event, event])])
+        with self.assertRaisesRegex(ValueError, "Z: Duplicate event"):
+            reinvestigate(self.case, self.saved, [self.addition, note], self.output, generate)
+        self.assertEqual(generate.call_count, 2)
+        self.assertFalse(self.output.exists())
+        self.assertEqual(replay(self.case, self.saved), self.saved)
+
     def test_failed_investigation_leaves_no_partial_revision(self):
         failing = Mock(side_effect=[json.dumps([self.event]), RuntimeError("model unavailable")])
         with self.assertRaisesRegex(RuntimeError, "unavailable"):

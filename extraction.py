@@ -175,6 +175,14 @@ def check_event(doc: Document, event: dict) -> dict:
     }
 
 
+def check_unique_event(event, seen):
+    """One line can describe several events. Reject only exact repeats after validation."""
+    key = (event["document_id"], *(event[field] for field in PROPERTIES))
+    if key in seen:
+        raise ValueError(f"Duplicate event at {event['document_id']}:{event['line_start']}")
+    seen.add(key)
+
+
 def extract_events(
     doc: Document, generate: Callable[[str, str, dict], str], *,
     issues: list | None = None, time_reviews: list | None = None,
@@ -196,11 +204,13 @@ person is metadata. Never put their name in who or infer they were present."""
         if not isinstance(events, list):
             raise ValueError("Expected an array of events")
         valid = []
+        seen = set()
         for index, event in enumerate(events):
             try:
                 checked = check_event(doc, event)
                 if event["exact_quote"] not in schema["items"]["properties"]["exact_quote"]["enum"]:
                     raise ValueError("Expected a complete source line")
+                check_unique_event(checked, seen)
                 if time_reviews is not None and any(
                     checked[key] != event[key] for key in ("when", "precision")
                 ):

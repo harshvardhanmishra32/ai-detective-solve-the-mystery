@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 
-from timeline import build_timeline
+from timeline import build_timeline, validate_timeline
 
 
 def event(when, quote, precision="stated"):
@@ -58,6 +58,27 @@ class TimelineTests(unittest.TestCase):
         issue, = report["issues"]
         self.assertEqual((issue["document_id"], issue["index"]), ("A1", 1))
         self.assertIn("quote", issue["reason"])
+
+    def test_repeat_is_flagged_but_distinct_actions_on_one_line_survive(self):
+        line = "At 10:30 Sam called. At 10:45 Jo answered."
+        (self.case / "evidence/A1.txt").write_text("Document ID: A1\n" + line)
+        call = event("2026-10-14T10:30Z", line) | dict(kind="claim", who="Sam", what="Called")
+        reply = call | dict(when="2026-10-14T10:45Z", who="Jo", what="Answered")
+        other = event(None, "Noise 2.", "unknown")
+        generate = Mock(side_effect=[json.dumps([call, call, reply]), json.dumps([other])])
+        report = build_timeline(self.case, generate)
+        self.assertEqual([e["who"] for e in report["timeline"]], ["Sam", "Jo"])
+        issue, = report["issues"]
+        self.assertEqual((issue["document_id"], issue["index"]), ("A1", 1))
+        self.assertIn("Duplicate event", issue["reason"])
+
+    def test_duplicate_in_saved_timeline_is_rejected(self):
+        first = event(None, "Noise 1.", "unknown")
+        second = event(None, "Noise 2.", "unknown")
+        report = build_timeline(self.case, Mock(side_effect=[json.dumps([first]), json.dumps([second])]))
+        report["undated"].append(report["undated"][0].copy())
+        with self.assertRaisesRegex(ValueError, "Duplicate event"):
+            validate_timeline(self.case, report)
 
     def test_incomplete_run_is_explicit(self):
         generate = Mock(side_effect=["[]", "not JSON"])

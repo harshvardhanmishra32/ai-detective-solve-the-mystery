@@ -4,6 +4,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 
+from evidence_links import EvidenceLinks
+from investigate import investigate
 from timeline import build_timeline, validate_timeline
 
 
@@ -103,3 +105,39 @@ class TimelineTests(unittest.TestCase):
         report = build_timeline(self.case, generate)
         self.assertEqual([i["document_id"] for i in report["issues"]], ["A1", "A2"])
         self.assertEqual(report["timeline"], [])
+        # A partial extraction remains available to the offline evaluator only.
+        validate_timeline(self.case, report)
+        with self.assertRaisesRegex(ValueError, "issues"):
+            EvidenceLinks(self.case, report)
+        report["issues"].pop()
+        with self.assertRaisesRegex(ValueError, "A2"):
+            validate_timeline(self.case, report)
+
+    def test_undated_events_count_towards_document_coverage(self):
+        rows = [[event(None, f"Noise {i}.", "unknown")] for i in (1, 2)]
+        report = build_timeline(self.case, Mock(side_effect=map(json.dumps, rows)))
+        validate_timeline(self.case, report)
+        report["undated"].pop()
+        with self.assertRaisesRegex(ValueError, "A2"):
+            validate_timeline(self.case, report)
+        report["undated"].clear()
+        with self.assertRaisesRegex(ValueError, "A1, A2"):
+            validate_timeline(self.case, report)
+
+    def test_listing_camera_without_events_stops_investigation_before_model_call(self):
+        root = Path(__file__).resolve().parents[1]
+        report = json.loads((root / "examples/case_01_timeline.json").read_text())
+        self.assertIn("E05", report["documents"])
+        for group in ("timeline", "undated"):
+            report[group] = [e for e in report[group] if e["document_id"] != "E05"]
+        generate = Mock()
+        with self.assertRaisesRegex(ValueError, "E05"):
+            investigate(root / "cases/case_01", report, generate)
+        generate.assert_not_called()
+
+    def test_partial_quote_cannot_stand_in_for_an_event(self):
+        rows = [[event(None, f"Noise {i}.", "unknown")] for i in (1, 2)]
+        report = build_timeline(self.case, Mock(side_effect=map(json.dumps, rows)))
+        report["undated"][0]["exact_quote"] = "Noise"
+        with self.assertRaisesRegex(ValueError, "complete source line"):
+            validate_timeline(self.case, report)

@@ -101,11 +101,16 @@ METADATA = re.compile(
 )
 
 
-def schema_for(doc: Document) -> dict:
-    """Constrain small-document extraction to literal, nonblank source lines."""
-    lines = list(dict.fromkeys(
+def eligible_lines(doc: Document) -> list[str]:
+    """Keep extraction and saved-timeline validation on the same source lines."""
+    return list(dict.fromkeys(
         line for line in doc.text.splitlines() if line.strip() and not METADATA.match(line)
     ))
+
+
+def schema_for(doc: Document) -> dict:
+    """Constrain small-document extraction to literal, nonblank source lines."""
+    lines = eligible_lines(doc)
     if not lines:
         raise ValueError("Empty document")
     properties = PROPERTIES | {"exact_quote": {"type": "string", "enum": lines}}

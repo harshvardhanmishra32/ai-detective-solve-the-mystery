@@ -6,7 +6,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from extraction import PROPERTIES, check_event, check_unique_event, extract_events, load_evidence
+from extraction import PROPERTIES, check_event, check_unique_event, eligible_lines, extract_events, load_evidence
 from llm_client import Ollama
 
 
@@ -46,17 +46,32 @@ def validate_timeline(case, report):
     documents = {doc.document_id: doc for doc in load_evidence(case)}
     if report["case_id"] != case.name or report["documents"] != list(documents):
         raise ValueError("Run and evidence set differ")
+    # Partial extractions can still be graded. Investigation rejects any issues.
+    missing = set(documents)
+    for issue in report["issues"]:
+        if not isinstance(issue, dict) or issue.get("document_id") not in documents or not issue.get("reason"):
+            raise ValueError("Invalid extraction issue")
+        missing.discard(issue["document_id"])
     # Recheck the saved output, including source lines, before downstream use.
+    quotes = {key: set(eligible_lines(doc)) for key, doc in documents.items()}
     seen = set()
     for group in ("timeline", "undated"):
         for event in report[group]:
             raw = {key: event[key] for key in PROPERTIES}
             if (raw["when"] is None) != (group == "undated"):
                 raise ValueError("Event in wrong time group")
-            if check_event(documents[event["document_id"]], raw) != event:
-                raise ValueError(f"Saved time or citation metadata differs from the evidence at "
-                                 f"{event['document_id']}:{event['line_start']}")
+            source = event["document_id"]
+            if source not in documents:
+                raise ValueError(f"Unknown event document: {source}")
+            if check_event(documents[source], raw) != event:
+                raise ValueError("Saved time or citation metadata differs from the evidence at "
+                                 f"{source}:{event['line_start']}")
+            if event["exact_quote"] not in quotes[source]:
+                raise ValueError(f"Expected a complete source line in {source}")
             check_unique_event(event, seen)
+            missing.discard(source)
+    if missing:
+        raise ValueError("No events or extraction issues for: " + ", ".join(sorted(missing)))
     times = [datetime.fromisoformat(e["when"].replace("Z", "+00:00")) for e in report["timeline"]]
     if times != sorted(times):
         raise ValueError("Timeline out of order")

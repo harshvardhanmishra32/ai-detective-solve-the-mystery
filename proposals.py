@@ -126,7 +126,8 @@ def review(links, question, actor, details, generate):
     person, action = actor
     context = links.context(action) or related(links, question, action)
     policy = [p.ref for p, _ in links.index.search(
-        "approval approvals authorization authorized permission permitted approved exception exceptions register", 12)]
+        "approval approvals authorization authorized permission permitted approved exception exceptions register "
+        "denied refused revoked prohibited forbidden unauthorized", 12)]
     extra = []
     continuations = []
     for r in context:

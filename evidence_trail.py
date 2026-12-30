@@ -2,7 +2,7 @@
 
 import re
 
-from evidence_links import EvidenceLinks, identifiers
+from evidence_links import EvidenceLinks, identifiers, terms
 from proposals import alternative, propose_actor, related, review
 
 
@@ -22,24 +22,70 @@ def check_details(links, claims):
     return values, refs
 
 
-def check_permission(links, question, decision, policy):
+GRANT = re.compile(r"\b(approved|authorized|granted|permitted)\b", re.I)
+DENIAL = re.compile(
+    r"\b(denied|refused|revoked|prohibited|forbidden|unauthorized|"
+    r"(?:not|never) (?:been )?(?:approve[ds]?|authorize[ds]?|grant(?:ed)?|permitted|allowed)|"
+    r"no (?:such |written |prior )?(?:approvals?|authorization|permission|exceptions?|grants?)"
+    r"(?: (?:was )?granted)?)\b", re.I)
+INCONCLUSIVE = re.compile(
+    r"\?|\b(?:not|never) (?:been )?(?:denied|refused|revoked|prohibited)\b"
+    r"|\bno (?:approval|permission|authorization) (?:is |was )?(?:required|needed)\b", re.I)
+PERMISSION_TERMS = terms("for approval approved authorization authorized permission permitted granted")
+
+
+def excludes_recipient(links, action, question, cited, audience):
+    """Require an item link and a different stated recipient in the requested event trail."""
+    if not action or not cited or not audience:
+        return False
+    records = [links.lines[p].text for p in [action, *links.context(action)]]
+    if not any(cited & identifiers(row) for row in records):
+        return False
+    requested = terms(question) - PERMISSION_TERMS
+    for row in records:
+        for recipient in re.findall(r"\b(?:to|for) ([^.,;]+)", row, re.I):
+            target = terms(recipient) & requested
+            if target and target.isdisjoint(audience):
+                return True
+    return False
+
+
+def check_permission(links, question, decision, policy, action=None):
     unknown = dict(authorized=None, reason="No verified permission decision.", refs=[])
     r, value = decision["ref"], decision["authorized"]
     if r not in policy or value is None:
         return unknown
     source = links.lines[r].document_id
     refs = [p for p in policy if links.lines[p].document_id == source]
-    language = " ".join(links.lines[i].text for i in refs)
+    text = links.lines[r].text
     requested = identifiers(question)
-    cited = identifiers(links.lines[r].text)
+    cited = identifiers(text)
     if requested and cited and requested.isdisjoint(cited):
         return unknown
-    # General safeguards against using silence as a denial or a request as a grant.
-    if value and re.search(r"\b(no|never|not|denied|refused|revoked|prohibited)\b", links.lines[r].text, re.I):
+    # Context is useful for review, but only the selected line can establish a decision.
+    if INCONCLUSIVE.search(text):
         return unknown
-    if value and not re.search(r"\b(approved|authorized|granted|permitted)\b", links.lines[r].text, re.I):
-        return unknown
-    if not value and not re.search(r"\b(no|not|never|only|denied|refused|revoked|prohibited)\b", language, re.I):
+    subject = terms(question + " " + (links.lines[action].text if action else "")) - PERMISSION_TERMS
+    # A shared actor or clock alone does not identify the activity being permitted.
+    topics = {word for word in subject if ":" not in word}
+    if action:
+        for event in links.events[action]:
+            topics -= terms(event["who"] or "")
+    relevant = bool(topics & terms(text))
+    # Remove negated phrases first so "not approved" is never counted as a grant.
+    grant = GRANT.search(DENIAL.sub("", text))
+    denial = DENIAL.search(text)
+    restricted = re.search(r"\b(?:for|to) ([^.,;]+?) only\b", text, re.I)
+    audience = terms(restricted[1]) if restricted else set()
+    if value:
+        if not relevant or not grant or denial or re.search(r"\b(no|never|not)\b", text, re.I):
+            return unknown
+        if restricted and (not audience or not audience <= subject):
+            return unknown
+    elif grant and restricted and not denial:
+        if audience <= subject or not excludes_recipient(links, action, question, cited, audience):
+            return unknown
+    elif not relevant or not denial or grant:
         return unknown
     return dict(authorized=value, refs=refs, decision_ref=r,
                 reason="The model interprets the cited permission records as covering this action."
@@ -71,4 +117,5 @@ def investigate_evidence(case, timeline, brief, generate):
                    refs=list(dict.fromkeys([action, *chain, *basis, *refs.values()])),
                    direct=not links.context(action) and any(
                        e["kind"] == "observation" for e in links.events[action]))
-    return finding, check_permission(links, question, decision, policy), alternative(links, actor, question, generate), errors
+    permission = check_permission(links, question, decision, policy, action)
+    return finding, permission, alternative(links, actor, question, generate), errors

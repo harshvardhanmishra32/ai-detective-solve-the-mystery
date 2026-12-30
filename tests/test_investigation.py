@@ -50,7 +50,7 @@ def model(needle):
             return json.dumps({"basis": ["E05:19"]})
         if "authorized" in fields:
             available = fields["ref"]["enum"]
-            ref = next((r for r in ("E01:13", "E06:9", "E07:9") if r in available), None)
+            ref = next((r for r in ("E01:13", "E06:9", "E07:8") if r in available), None)
             return json.dumps({"authorized": "I approved" in text, "ref": ref})
         return classify(instructions, text, schema)
     return generate
@@ -159,6 +159,13 @@ class ReportTests(unittest.TestCase):
         result = investigate(case, timeline, generate)
         self.assertEqual(result["finding"]["person"], "Ira Sahai")
         self.assertEqual(result["finding"]["facts"]["ticket"], "D-72")
+        self.assertIs(result["permission"]["authorized"], False)
+        self.assertEqual(result["permission"]["decision_ref"], "E06:9")
+        # A grant for other items cannot borrow the register's separate denial.
+        links = EvidenceLinks(case, timeline)
+        wrong = check_permission(links, result["question"], dict(authorized=False, ref="E06:8"),
+                                 result["permission"]["refs"], result["finding"]["action"])
+        self.assertIsNone(wrong["authorized"])
         for source, line in [("E02", 9), ("E03", 9), ("E04", 9), ("E05", 10), ("E05", 11)]:
             with self.subTest(source=source, line=line):
                 self.assertIsNone(investigate(case, without_event(timeline, source, line), generate)["finding"])
@@ -179,6 +186,11 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(result["finding"]["person"], "Rishit Mathur")
         self.assertIs(result["finding"]["facts"]["edit_changed_waiting_job"], False)
         self.assertIs(result["permission"]["authorized"], False)
+        self.assertEqual(result["permission"]["decision_ref"], "E07:8")
+        links = EvidenceLinks(case, timeline)
+        wrong = check_permission(links, result["question"], dict(authorized=False, ref="E07:9"),
+                                 result["permission"]["refs"], result["finding"]["action"])
+        self.assertIsNone(wrong["authorized"])
         for source, line in [("E02", 8), ("E03", 9), ("E05", 11), ("E03", 10), ("E04", 8)]:
             with self.subTest(source=source, line=line):
                 self.assertIsNone(investigate(case, without_event(timeline, source, line), generate)["finding"])

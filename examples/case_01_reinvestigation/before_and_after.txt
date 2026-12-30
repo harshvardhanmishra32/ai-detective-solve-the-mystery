@@ -1,0 +1,15 @@
+Added evidence · E02, E05
+actor · Ira Sahai → Nalin Vardhan
+  Before · E01:11 E01:9 E03:13 E03:9 E07:15 E08:25 E08:29
+  After · E01:9 E03:9 E05:19 E08:25
+action_line · E07:15 → E05:19
+  Before · E07:15
+  After · E05:19
+confidence · medium → high
+  Before · E01:11 E01:9 E03:13 E03:9 E07:15 E08:25 E08:29
+  After · E01:9 E03:9 E05:19 E08:25
+false_lead · Rishit Mathur unchanged, supporting citations changed
+  Before · E04:9 E07:11
+  After · E04:9 E05:13
+New conflict · The recorded exit from office differs from the stated time by 11 min 35 s. [E02:13 E05:20]
+New conflict · The camera shows an exit and later entry at Cedar. [E02:17 E05:14 E05:18]

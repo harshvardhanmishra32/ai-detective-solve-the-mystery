@@ -12,6 +12,16 @@ AI Detective explores how an AI system could reconstruct an incident from workpl
 
 You can read these reports on GitHub without installing Ollama. Select a citation such as `E05:19` to jump to the original evidence in the report.
 
+## Case 1 re-investigation with new evidence
+
+On 30 December 2026, the generalized engine ran twice with local Qwen3 4B. The first run used six documents and **incorrectly identified Ira Sahai**. Adding [Nalin’s interview](cases/case_01/evidence/E02_nalin_interview.txt) and the [CCTV notes](cases/case_01/evidence/E05_cctv_notes.txt) changed the finding to Nalin Vardhan and revealed two contradictions in his account.
+
+| Sample output | What to look for |
+|---|---|
+| [Original investigation report](examples/case_01_reinvestigation/original_report.md) | The first run relied on Ira’s chat message at `E07:15`. |
+| [Revised investigation report](examples/case_01_reinvestigation/revised_report.md) | The camera recorded Nalin leaving Cedar with a matching laptop at `E05:19`. |
+| [Before-and-after comparison](examples/case_01_reinvestigation/before_and_after.txt) | Compare the findings, confidence levels and citations, including the two statements challenged by the CCTV notes. |
+
 ## Case 1: The Last Entry at Cedar Room
 
 On 15 December 2026, staff at Sairon Fieldworks, a fictional survey company in Lucknow, met to review field records. When the office administrator arrived to collect the company laptop that evening, the charger and meeting papers were still on the table. The laptop was missing.

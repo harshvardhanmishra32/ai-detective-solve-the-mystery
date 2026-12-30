@@ -1,20 +1,54 @@
 # Generalized investigation benchmark
 
-Historical live runs · 29 December 2026 · Ollama · qwen3:4b · temperature 0 · thinking off
-
 Each run started a fresh investigation with the same previously extracted timeline for that case. Qwen selected an actor, reviewed the requested details and permission, considered an alternative lead and classified witness statements. Python verified citations and graded the saved report against the separate answer key. Extraction was held fixed. The three cases were used during development.
 
 | Result | What was measured | Revision |
 |---|---|---|
-| [Current offline review](#step-63-offline-review-of-the-accuracy-follow-up) | Earlier responses checked against stricter permission rules | Verifier `f8e27aa` |
+| [Step 6.6 live results](#step-66-live-regression-and-benchmark) | Case 1 regression and five fresh investigations per case | Tested `81cb9bc` |
+| [Step 6.3 offline review](#step-63-offline-review-of-the-accuracy-follow-up) | Earlier responses checked against stricter permission rules | Verifier `f8e27aa` |
 | [Historical follow-up](#historical-accuracy-follow-up) | Five live investigations per case after changes to the investigation loop | Results recorded in `9c26a3b` |
 | [Earlier benchmark](#earlier-benchmark-before-the-accuracy-changes) | Five live investigations per case before those changes | Results recorded in `e502ca6` |
 
-The historical commits identify where the results were documented. The exact working tree and model digest used for those live runs were not recorded in this file.
+## Step 6.6 live regression and benchmark
+
+30 December 2026 (IST) · All 15 fresh investigations passed every rubric check. The first actor proposal was correct in 10/15 trials. The final actor was correct in 15/15.
+
+The separate [live regression](tests/live_regression.py) passed. With six Case 1 documents the actor and permission stayed **Unknown**. Qwen then extracted the interview and CCTV notes. The revised report passed 11/11 checks and the [follow-up](DEMO.md) returned **Inference** citing exactly `E02:17`, `E05:14` and `E05:18`. This test is outside the benchmark totals.
+
+| Case | First actor → final actor in every trial | Correct first | Correct final | Checks per trial, runs 1–5 | Full passes |
+|---|---|---:|---:|---:|---:|
+| 1 | Nalin Vardhan → Nalin Vardhan | 5/5 | 5/5 | 11/11 | 5/5 |
+| 2 | Nalin Vardhan → Ira Sahai | 0/5 | 5/5 | 16/16 | 5/5 |
+| 3 | Rishit Mathur → Rishit Mathur | 5/5 | 5/5 | 20/20 | 5/5 |
+
+All 15 trials returned an actor and a permission decision without errors. Every report passed strict replay, every quote matched its source and every Markdown citation linked to a target. For each case the model responses were identical across all five trials. These results measure consistency on fixed timelines. Performance on unseen evidence remains open.
+
+### Case 2 authorization
+
+In all five trials Qwen first proposed Nalin Vardhan at [E04:10](cases/case_02/evidence/E04_security_notes.txt#L10). The retry selected Ira Sahai at [E04:9](cases/case_02/evidence/E04_security_notes.txt#L9). The handover time of 16:09:36 matches [ticket D-72 for seal 4821](cases/case_02/evidence/E03_hatch_journal.txt#L9). The packing book identifies the [signed originals](cases/case_02/evidence/E02_packing_book.txt#L9), and the receipts place D-72 in the [scanning van](cases/case_02/evidence/E05_delivery_receipts.txt#L10-L11).
+
+The [release rule](cases/case_02/evidence/E06_release_register.txt#L6) requires a signed exception before departure. [E06:8](cases/case_02/evidence/E06_release_register.txt#L8) approves only coded worksheets and blank route cards. [E06:9](cases/case_02/evidence/E06_release_register.txt#L9) closes the register with no exceptions for signed originals.
+
+All five fresh proposals returned `authorized=false` with `ref=E06:9`. The verifier retained that line as `decision_ref` in every report. Compared with the five historical response sequences, only the permission reference changed. Under the same verifier the earlier selections of E06:8 leave permission **Unknown** (15/16). The fresh selections support **Unauthorized** (16/16).
+
+### Run details
+
+- Clean Git revision `81cb9bce37b8676d161f46965b4a0e55b8d15dfd` · Python 3.14.6 · Ollama 0.40.25 · local `qwen3:4b`
+- Model digest `359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7`
+- [Request settings](llm_client.py) · temperature 0 · thinking off · context 8192 · prediction limit 4096
+- [Benchmark commands](README.md#repeat-live-investigations) · five trials per case in case order 2, 1, 3 · grading after each batch
+
+The saved trial reports, summaries and input snapshots stay in the ignored `runs/` directory. Compare the SHA-256 hashes below when reusing timelines. Extracting events again may produce different inputs.
+
+| Timeline | SHA-256 |
+|---|---|
+| `examples/case_01_timeline.json` | `6a49a8a89f09bd4d650bd6faada6d79dbfcf7c6c2f20f32e21aa9ed4804dce48` |
+| `runs/case_02.json` | `77a9528a37aa6b84ca7a2b58657b7b70473b660d3b757a03499104a3da10d3cd` |
+| `runs/case_03.json` | `ee4590b06bd9a26e1b2c9e4d14a8387e6ffc35cc19db5a512b286e39e31b3c99` |
 
 ## Step 6.3 offline review of the accuracy follow-up
 
-The verifier at `f8e27aa` rebuilt the 15 historical investigations from their saved timelines and model responses. It made no new model calls. The scores below apply to those rebuilt reports. Fresh runs are needed to measure how Qwen responds to the updated permission prompt.
+The verifier at `f8e27aa` rebuilt the 15 historical investigations from their saved timelines and model responses. It made no new model calls. The scores below apply to those rebuilt reports. [Step 6.6](#case-2-authorization) tested the updated permission prompt with fresh model calls.
 
 | Case | Original reports matching strict replay | Checks per rebuilt report | Actor correct |
 |---|---:|---:|---:|
@@ -27,6 +61,8 @@ All five Case 2 responses cited [E06:8](cases/case_02/evidence/E06_release_regis
 Strict replay rejects the five older Case 2 reports because the rebuilt permission, labels and citations differ. To obtain a report for the current verifier, run a [fresh investigation](README.md#run-a-step-4-investigation) with a new output filename. Keep historical reports for comparison.
 
 ## Historical accuracy follow-up
+
+Both historical live benchmarks used Ollama with `qwen3:4b`, temperature 0 and thinking off on 29 December 2026. Their commits identify where results were recorded. The exact working trees and model digests for those runs were not recorded.
 
 Each case had one live investigation followed by four additional live investigations on the same input. All five count toward the result. The event extraction was identical to the earlier benchmark. The model received the public question and evidence. Grading used the same three reference keys after prediction.
 

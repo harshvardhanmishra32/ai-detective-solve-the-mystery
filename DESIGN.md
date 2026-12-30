@@ -10,7 +10,11 @@ Ollama receives one document at a time and returns a JSON array with one object 
 
 The schema limits quotes to complete lines from that document. Python checks fields and times, verifies each quote in the original and attaches its source ID, filename and line range. Missing or ambiguous quotes go back for review. A matching quote confirms the wording. I would still check whether it supports the interpretation.
 
-Python sorts dated events by time with their UTC offsets, keeps estimates marked and lists undated events separately. It omits interview and review timestamps from the model input to avoid confusing them with incident times. Claims need a clock reading in the quoted line to appear in the dated timeline.
+Python sorts dated events by time with their UTC offsets, keeps estimates marked and lists undated events separately. It omits interview and review timestamps from the model input to avoid confusing them with incident times.
+
+Every dated event needs a matching clock reading in the quoted line. A timestamp at the start of a row takes precedence over later times mentioned in the text. Python checks the local clock, including seconds, and any date and offset in the ISO timestamp. For rows beginning with a clock alone, it also checks a single recognized `Date`, `Footage date` or `Footage reviewed` header and treats IST as UTC+05:30. Without that context a clock alone cannot establish the date or offset.
+
+Fresh extraction keeps an event with an unsupported time as undated and logs the change in `time_reviews`. Replay rejects a saved timestamp that fails the same check. It also rechecks complete source lines. An investigation requires at least one event per document across the dated and undated groups. This catches the loss of an entire document's events. Individual omissions within a document still need separate review.
 
 ## Finding and comparing evidence
 

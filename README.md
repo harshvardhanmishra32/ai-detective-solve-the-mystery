@@ -99,8 +99,10 @@ python evaluate.py runs/case_03.json --case cases/case_03
 
 - `timeline` orders dated events by their UTC instant and retains each original offset. Claims and approximate times keep their labels. Multiple accounts of one event remain separate.
 - `undated` keeps statements without a usable time. Each accepted event links back to its source file, line numbers and verbatim passage.
-- `time_reviews` shows the proposed and retained times for claims where Python changed the precision or withheld an unsupported time. This deliberately leaves some events undated, including emails whose send time appears only in a separate header.
+- `time_reviews` shows the proposed and retained times when Python changes the precision or withholds an unsupported time for a claim, observation or machine record. For example, if the camera line says `18:14:08` and the model proposes `18:15:08`, the event goes into `undated` and the review records both values.
 - `issues` identifies rejected records or documents that need review. The timeline command exits with status 2 for a partial result. Status 1 indicates a failed run.
+
+Each evidence document needs at least one dated or undated event for investigation. The timeline evaluator can also read partial results with an explicit issue for each missing document. If validation flags a saved time or a missing document, check the source and regenerate the timeline with `timeline.py` before running a fresh investigation.
 
 The schema restricts quotations to eligible lines in the current document. It excludes common metadata labels, greetings and interviewer prompts. This approach works best for short files with one statement per line. The model can still combine several actions in a long paragraph.
 

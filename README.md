@@ -11,6 +11,7 @@ AI Detective is a Python command-line tool for investigating fictional workplace
 | Check the saved timeline and search the evidence | [Offline setup](#offline-setup) | Python 3.14 and `jsonschema` |
 | Run a live investigation | [Start Ollama](#start-ollama) → [Investigate](#run-a-step-4-investigation) | Local `qwen3:4b` |
 | Bring your own evidence | [New case format](#use-a-new-case) | UTF-8 text files and a question |
+| Evaluate the mentor’s unseen case | [Frozen engine and blind review](FREEZE.md) | Public inputs only until predictions are saved |
 
 See the [design](DESIGN.md) for the investigation process and the [benchmark](BENCHMARK.md) for measured results and known errors.
 
@@ -320,6 +321,6 @@ Use a new directory for each `--save` or omit it to print just the summary. The 
 
 ## Project status
 
-The review covers timestamp and document validation, permission checks, follow-up relevance, standing rules and the [demo walkthrough](DEMO.md). The [Step 6.6 live regression and benchmark](BENCHMARK.md#step-66-live-regression-and-benchmark) passed at `81cb9bc`. Next, freeze the engine before opening the mentor’s unseen Case 4. Case 4 and final review remain pending.
+The [Step 6.7 engine freeze](FREEZE.md) pins `c905602` for Case 4. All 139 offline tests passed on a clean export. The [Step 6.6 live regression and benchmark](BENCHMARK.md#step-66-live-regression-and-benchmark) used the same engine. The mentor’s unseen case and final review remain pending.
 
 The [offline suite](#offline-setup) covers incomplete evidence, duplicate events, partial identifiers and modified reports. With local Ollama running, `python -m unittest tests.live_regression -v` exercises Case 1 re-investigation and a cited follow-up with Qwen.

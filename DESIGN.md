@@ -88,4 +88,4 @@ For a contradiction, Python compares the model's choice with the disputed senten
 
 ## Testing a new case
 
-Freeze the engine before reading the held-out case. Run the same timeline and investigation commands using only the public question and evidence. Keep the first predictions before opening any answer key. Run five fresh investigations with fixed model settings on the same saved timeline, count unresolved answers and failures, and report both actor and full-check results. Repeating this experiment measures consistency conditional on extraction. Evidence coverage, interpretation and held-out performance need separate review.
+Use the [frozen revision and Case 4 procedure](FREEZE.md) before reading the held-out case. Extract one timeline from public evidence and run five fresh investigations with the public question and fixed model settings. Save the first prediction and the entire batch before opening any answer key. Count unresolved answers and failures, and report both actor and full-check results. Repeating this experiment measures consistency conditional on extraction. Evidence coverage, interpretation and held-out performance need separate review.

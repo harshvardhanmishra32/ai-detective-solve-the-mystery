@@ -48,7 +48,8 @@ class LeadTests(unittest.TestCase):
         self.assertEqual(options[key][1], ["N:2", "X:2", "Y:2", "Z:2"])
         self.assertEqual(options[key][2], "CY-134")
         # A matching clock minute alone is insufficient.
-        self.timeline["timeline"].pop(1)
+        sighting = self.timeline["timeline"].pop(1)
+        self.timeline["undated"].append(sighting | {"when": None, "precision": "unknown"})
         self.assertNotIn(key, self.options())
 
     def test_reject_cross_pair_and_allow_abstention(self):

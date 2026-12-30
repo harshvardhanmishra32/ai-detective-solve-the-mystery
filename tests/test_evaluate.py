@@ -18,7 +18,9 @@ class EvaluationTests(unittest.TestCase):
         })
         self.report = {
             "case_id": CASE.name, "documents": [doc.document_id for doc in docs],
-            "timeline": [self.event], "undated": [], "issues": [],
+            "timeline": [self.event], "undated": [],
+            "issues": [{"document_id": d.document_id, "reason": "No events returned"}
+                       for d in docs if d != self.camera],
         }
 
     def test_reference_coverage(self):

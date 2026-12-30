@@ -11,7 +11,7 @@ from evaluate_report import grade
 from evidence_links import EvidenceLinks
 from evidence_trail import check_permission, check_details
 from investigate import investigate, markdown
-from tests.test_contradictions import classifier, fixture
+from tests.test_contradictions import BROADCAST_CONTEXT, PACKAGE_CONTEXT, classifier, fixture, without_event
 
 ROOT = Path(__file__).resolve().parents[1]
 CASE = ROOT / "cases/case_01"
@@ -147,6 +147,7 @@ class ReportTests(unittest.TestCase):
     def test_package_trail_breaks_without_corresponding_handover_or_receipt(self):
         case = ROOT / "cases/case_02"
         timeline = fixture(case, "2026-12-10", [
+            *PACKAGE_CONTEXT,
             ("E02", 9, "claim", "Rishit Mathur", "sealed forms", "bench"),
             ("E03", 9, "record", "H1", "issued ticket", "H1"),
             ("E04", 9, "claim", "Ira Sahai", "passed pouch", "H1"),
@@ -158,14 +159,14 @@ class ReportTests(unittest.TestCase):
         result = investigate(case, timeline, generate)
         self.assertEqual(result["finding"]["person"], "Ira Sahai")
         self.assertEqual(result["finding"]["facts"]["ticket"], "D-72")
-        for i in range(len(timeline["timeline"])):
-            events = timeline["timeline"].copy()
-            events.pop(i)
-            self.assertIsNone(investigate(case, timeline | {"timeline": events}, generate)["finding"])
+        for source, line in [("E02", 9), ("E03", 9), ("E04", 9), ("E05", 10), ("E05", 11)]:
+            with self.subTest(source=source, line=line):
+                self.assertIsNone(investigate(case, without_event(timeline, source, line), generate)["finding"])
 
     def test_broadcast_needs_an_operator_and_actual_playback(self):
         case = ROOT / "cases/case_03"
         timeline = fixture(case, "2026-12-18", [
+            *BROADCAST_CONTEXT,
             ("E02", 8, "claim", "Leena Dutt", "played take", "Canal Hall"),
             ("E03", 9, "record", "V2", "logged ARM", "pad A"),
             ("E05", 11, "observation", "Rishit Mathur", "pressed key", "V2"),
@@ -178,7 +179,6 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(result["finding"]["person"], "Rishit Mathur")
         self.assertIs(result["finding"]["facts"]["edit_changed_waiting_job"], False)
         self.assertIs(result["permission"]["authorized"], False)
-        for i in range(len(timeline["timeline"])):
-            events = timeline["timeline"].copy()
-            events.pop(i)
-            self.assertIsNone(investigate(case, timeline | {"timeline": events}, generate)["finding"])
+        for source, line in [("E02", 8), ("E03", 9), ("E05", 11), ("E03", 10), ("E04", 8)]:
+            with self.subTest(source=source, line=line):
+                self.assertIsNone(investigate(case, without_event(timeline, source, line), generate)["finding"])

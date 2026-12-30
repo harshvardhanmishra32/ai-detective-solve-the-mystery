@@ -6,7 +6,8 @@ from pathlib import Path
 from unittest.mock import Mock
 
 from evidence_links import EvidenceLinks
-from proposals import propose_actor
+from proposals import propose_actor, review
+from tests.test_contradictions import BROADCAST_CONTEXT, PACKAGE_CONTEXT, fixture
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -49,3 +50,34 @@ class ProposalTests(unittest.TestCase):
     def test_nonexistent_actor_line_rejected(self):
         with self.assertRaises(ValueError):
             propose_actor(self.links, self.question, Mock(return_value=self.answer("Q [Z:8]", "Q")))
+
+    def test_permission_prompt_keeps_actor_action_and_linked_records(self):
+        for case_id, date, actor, rows, expected in [
+            ("case_02", "2026-12-10", ("Ira Sahai", "E04:9"), [
+                *PACKAGE_CONTEXT,
+                ("E02", 9, "claim", "Rishit Mathur", "sealed forms", "bench"),
+                ("E03", 9, "record", "H1", "issued ticket", "H1"),
+                ("E04", 9, "claim", "Ira Sahai", "passed pouch", "H1"),
+                ("E05", 10, "claim", "Rishit Mathur", "witnessed loading", "loading bay"),
+                ("E07", 6, "claim", "Ira Sahai", "handed in pouch", None),
+            ], ["E03:9", "E05:10", "E05:11"]),
+            ("case_03", "2026-12-18", ("Rishit Mathur", "E05:11"), [
+                *BROADCAST_CONTEXT,
+                ("E03", 9, "record", "V2", "logged ARM", "pad A"),
+                ("E05", 11, "observation", "Rishit Mathur", "pressed key", "V2"),
+                ("E04", 8, "record", "D6", "played job", "Ward 6"),
+                ("E08", 8, "claim", "Rishit Mathur", "denied pressing ARM", None),
+            ], ["E03:9", "E04:8"]),
+        ]:
+            with self.subTest(case=case_id):
+                case = ROOT / "cases" / case_id
+                links = EvidenceLinks(case, fixture(case, date, rows))
+                question = json.loads((case / "question.json").read_text())["question"]
+                generate = Mock(side_effect=['{"basis":[]}', '{"authorized":null,"ref":null}'])
+                review(links, question, actor, {}, generate)
+                _, payload, schema = generate.call_args.args
+                self.assertIn("authorized", schema["properties"])
+                person, action = actor
+                self.assertIn(f"Selected actor: {person} [{action}]", payload)
+                for ref in [action, *expected]:
+                    self.assertEqual(payload.count(f"[{ref}] {links.lines[ref].text}"), 1)

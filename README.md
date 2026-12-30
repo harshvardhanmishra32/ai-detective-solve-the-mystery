@@ -208,7 +208,7 @@ On 28 December 2026, local Qwen3 4B investigation runs on the saved timelines ma
 
 ### Repeat live investigations
 
-[Read the accuracy follow-up and earlier benchmark](BENCHMARK.md). All 15 follow-up investigations passed the rubric on the three development cases. Case 2 needed an actor retry in every run. The grader now recognizes complete source phrases corresponding to lowercase underscore-separated labels. The benchmark explains this change and the remaining limits.
+[Read the benchmark and Step 6.3 offline review](BENCHMARK.md). All 15 historical follow-up investigations passed the rubric at the time. Under the stricter permission check, the five saved Case 2 response sequences each score 15/16 because the cited approval covers different items. Cases 1 and 3 retain full scores. The updated prompt still needs a fresh live benchmark.
 
 With local Ollama running, use [benchmark.py](benchmark.py) to run five fresh investigations per saved timeline. Each trial includes actor selection and the downstream review steps when applicable. The benchmark uses the same timeline in every trial and does not repeat extraction.
 

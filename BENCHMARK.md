@@ -4,7 +4,21 @@
 
 Each run started a fresh investigation with the same previously extracted timeline for that case. Qwen selected an actor, reviewed the requested details and permission, considered an alternative lead and classified witness statements. Python verified citations and graded the saved report against the separate answer key. Extraction was held fixed. The three cases were used during development.
 
-## Accuracy follow-up
+## Step 6.3 offline review of the accuracy follow-up
+
+The verifier at `f8e27aa` rebuilt the 15 historical investigations from their saved timelines and model responses. It made no new model calls. The scores below apply to those rebuilt reports. Fresh runs are needed to measure how Qwen responds to the updated permission prompt.
+
+| Case | Original reports matching strict replay | Checks per rebuilt report | Actor correct |
+|---|---:|---:|---:|
+| 1 | 5/5 | 11/11 | 5/5 |
+| 2 | 0/5 | 15/16 | 5/5 |
+| 3 | 5/5 | 20/20 | 5/5 |
+
+All five Case 2 responses cited [E06:8](cases/case_02/evidence/E06_release_register.txt#L8) for a denial. That line approves coded worksheets and blank route cards. The [next line](cases/case_02/evidence/E06_release_register.txt#L9) records that no exceptions were issued for signed originals. The earlier verifier accepted negative wording elsewhere in the document. The current verifier requires support on the selected line, so the old choices yield **Unknown** for permission. The offline regression also checks that selecting E06:9 supports the denial.
+
+Strict replay rejects the five older Case 2 reports because the rebuilt permission, labels and citations differ. To obtain a report for the current verifier, run a [fresh investigation](README.md#run-a-step-4-investigation) with a new output filename. Keep historical reports for comparison.
+
+## Historical accuracy follow-up
 
 Each case had one live investigation followed by four additional live investigations on the same input. All five count toward the result. The event extraction was identical to the earlier benchmark. The model received the public question and evidence. Grading used the same three reference keys after prediction.
 
